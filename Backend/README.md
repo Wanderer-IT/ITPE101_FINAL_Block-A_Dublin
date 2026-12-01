@@ -78,4 +78,4 @@ Set `PAYMENT_PROVIDER=maya` and your own keys. `POST /checkout` creates the orde
 - Health: `GET /api/v1/health` (503 when the database is unreachable).
 
 ## Level 3 features (business concept)
-Pickup-slot capacity (`GET /branches/:id/pickup-slots`, `SLOT_FULL`) and Brew Rewards (points, tiers, streak, coupons); barista role for floor staff. See `docs/business-rules.md`.
+Pickup-slot capacity (`GET /branches/:id/pickup-slots`, `SLOT_FULL`) and Brew Rewards (points, tiers, streak, coupons); . See `docs/business-rules.md`.
