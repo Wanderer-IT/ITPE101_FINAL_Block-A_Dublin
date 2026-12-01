@@ -53,9 +53,6 @@ Success `{ "success": true, "data": ..., "meta": ... }`; error `{ "success": fal
 | Role | Email | Password |
 |---|---|---|
 | Customer | `maya.santos@email.com` | `Password123` |
-| Customer | `juan.delacruz@email.com` | `Password123` |
-| Admin | `admin@brewgo.ph` | `Admin123!` |
-| Barista | `barista@brewgo.ph` | `Barista123!` |
 Change or remove these in any real deployment.
 
 ## What is where
