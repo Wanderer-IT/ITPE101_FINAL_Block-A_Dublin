@@ -1,5 +1,6 @@
 const productService = require("../services/productService");
 const favoriteService = require("../services/favoriteService");
+const slotService = require("../services/slotService");
 const imageService = require("../services/imageService");
 const homeFacade = require("../services/homeFacade");
 const { branches } = require("../repositories");
@@ -18,6 +19,8 @@ module.exports = decorateController("catalog", {
     ok(res, branch);
   },
 
+  pickupSlots: async (req, res) => ok(res, await slotService.list(req.params.id)),
+
   categories: async (req, res) => ok(res, await productService.categories()),
 
   listProducts: async (req, res) => {
@@ -30,11 +33,6 @@ module.exports = decorateController("catalog", {
     res.set({ "Content-Type": image.contentType, "Cache-Control": image.placeholder ? "public, max-age=60" : "public, max-age=300", "X-Content-Type-Options": "nosniff" });
     res.send(image.body);
   },
-  setProductImage: async (req, res) => ok(res, await imageService.save(req.params.id, req.body || {})),
-  createProduct: async (req, res) => created(res, await productService.create(req.body, req.user)),
-  replaceProduct: async (req, res) => ok(res, await productService.replace(req.params.id, req.body, req.user)),
-  patchProduct: async (req, res) => ok(res, await productService.patch(req.params.id, req.body, req.user)),
-  deleteProduct: async (req, res) => { await productService.remove(req.params.id); noContent(res); },
 
   listFavorites: async (req, res) => ok(res, await favoriteService.list(req.user)),
   addFavorite: async (req, res) => {

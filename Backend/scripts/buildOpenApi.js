@@ -22,24 +22,18 @@ const schemas = {
     imageUrl: str("/api/v1/products/1/image"), isBestSeller: bool(true), plantBased: bool(false), tags: arr(str("sweet")), isAvailable: bool(true), lowStock: bool(false),
     optionGroups: arr(S("object")), isFavorite: bool(false), stock: int(100, { description: "Staff only" }), isActive: bool(true, { description: "Staff only" }),
   }),
-  ProductInput: obj({
-    name: str("Mocha Latte", { minLength: 2, maxLength: 80 }), description: str("Espresso, milk and chocolate", { maxLength: 300 }), category: str("hot", { description: "Key of an existing category" }),
-    price: num(160, { minimum: 1, maximum: 5000 }), imageUrl: str("", { maxLength: 300 }), stock: int(90, { minimum: 0, maximum: 10000 }),
-    stockReason: str("Initial stock", { description: "Written to the stock audit trail when stock changes" }),
-    isBestSeller: bool(false), available: bool(true), plantBased: bool(false), tags: arr(str("sweet")),
-  }, ["name", "category", "price", "stock"]),
   Category: obj({ key: str("beans"), label: str("Coffee Beans"), productCount: int(3) }),
   Branch: obj({ id: int(1), name: str("BGC High Street"), address: str("9th Ave cor. 28th St"), city: str("Taguig City"), openTime: str("07:00"), closeTime: str("21:00"), phone: str("02 8123 4567"), acceptsDelivery: bool(true), slotCapacity: int(5) }),
   PickupSlots: obj({
     branchId: int(1), date: str("2026-11-29"), slotMinutes: int(15), capacity: int(5),
     slots: arr(obj({ slot: str("14:30"), capacity: int(5), booked: int(2), remaining: int(3), available: bool(true) })),
   }),
-  User: obj({ id: int(1), fullName: str("Maya Santos"), email: str("maya.santos@email.com"), phone: str("09178902341"), address: str("Jose Ong St., Iligan City"), role: { type: "string", enum: ["customer", "admin", "barista"] }, tier: str("Gold"), pointsBalance: int(120) }),
+  User: obj({ id: int(1), fullName: str("Maya Santos"), email: str("maya.santos@email.com"), phone: str("09178902341"), address: str("Jose Ong St., Iligan City"), role: { type: "string", enum: ["customer"] }, tier: str("Gold"), pointsBalance: int(120) }),
   AuthSession: obj({ token: str("3f6c...64 hex characters"), tokenType: str("Bearer"), expiresAt: str("2026-11-30T04:00:00.000Z"), user: ref("User") }),
   CartLine: obj({ itemId: int(1), productId: int(13), name: str("Butter Croissant"), quantity: int(2), unitPrice: num(150), lineTotal: num(300), issues: arr(S("object")) }),
   Cart: obj({ items: arr(ref("CartLine")), pricing: ref("Pricing"), couponCode: { type: "string", nullable: true, example: "BREWGO10" } }),
   Pricing: obj({ subtotal: num(300), discount: num(30), deliveryFee: num(0), total: num(270), currency: str("PHP") }),
-  StatusHistoryEntry: obj({ status: str("paid"), at: str("2026-11-29T08:00:00.000Z"), actor: obj({ type: { type: "string", enum: ["customer", "admin", "barista", "gateway", "system"] }, id: { type: "integer", nullable: true, example: 1 } }) }),
+  StatusHistoryEntry: obj({ status: str("paid"), at: str("2026-11-29T08:00:00.000Z"), actor: obj({ type: { type: "string", enum: ["customer", "gateway", "system"] }, id: { type: "integer", nullable: true, example: 1 } }) }),
   Order: obj({
     id: int(8), orderNumber: str("BG-8930"), status: { type: "string", enum: ["pending_payment", "paid", "preparing", "ready", "completed", "cancelled", "expired"], example: "pending_payment" },
     fulfillment: { type: "string", enum: ["pickup", "delivery"] }, branchId: int(1), pickupTime: str("14:30"), pickupSlot: str("14:30"),
@@ -51,20 +45,6 @@ const schemas = {
     fulfillment: { type: "string", enum: ["pickup", "delivery"], example: "pickup" }, paymentMethod: { type: "string", enum: ["ewallet", "card", "cash"], example: "ewallet" },
     branchId: int(1), pickupTime: str("14:30", { description: 'Use "ASAP" or a 24-hour HH:MM time. HH:MM reserves a pickup slot.' }), deliveryAddress: str("Quezon Ave, Iligan City"), couponCode: str("BREWGO10"), note: str("Less ice"),
   }, ["fulfillment", "paymentMethod"]),
-  Coupon: obj({
-    id: int(1), code: str("BREWGO10"), title: str("10% off your order"), type: { type: "string", enum: ["percent", "fixed"] }, value: num(10), minSpend: num(100), expiresAt: str("2027-11-29T00:00:00.000Z"),
-    usageLimit: { type: "integer", nullable: true, example: 500 }, perCustomerLimit: int(1), active: bool(true), usageCount: int(3), remaining: { type: "integer", nullable: true, example: 497 }, expired: bool(false),
-  }),
-  CouponInput: obj({
-    code: str("WELCOME50", { pattern: "^[A-Za-z0-9_-]+$" }), title: str("PHP 50 off"), type: { type: "string", enum: ["percent", "fixed"] }, value: num(50), minSpend: num(200),
-    expiresAt: str("2027-12-31T23:59:59Z"), usageLimit: int(100), perCustomerLimit: int(1), active: bool(true),
-  }, ["code", "title", "type", "value", "expiresAt"]),
-  StockAdjustmentInput: obj({ delta: int(-5, { description: "Relative change. Send delta OR setTo." }), setTo: int(20, { description: "Absolute count. Send delta OR setTo." }), reason: str("damaged in storage", { minLength: 3, maxLength: 200 }) }, ["reason"]),
-  StockAdjustment: obj({ id: int(1), productId: int(14), productName: str("House Blend Beans 250g"), previousStock: int(25), newStock: int(20), delta: int(-5), reason: str("damaged in storage"), actor: obj({ type: str("admin"), id: int(3) }), at: str("2026-11-29T08:00:00.000Z") }),
-  Dashboard: obj({
-    generatedAt: str("2026-11-29T08:00:00.000Z"), currency: str("PHP"), totalOrders: int(12), paidOrders: int(9), grossSales: num(3450), pendingOrders: int(2), ordersByStatus: S("object"),
-    lowStockThreshold: int(5), lowStock: arr(obj({ id: int(12), name: str("Almond Croissant"), category: str("pastries"), stock: int(3) })), flaggedPayments: arr(S("object")),
-  }),
   AiRequest: obj({ query: str("something sweet and cold", { minLength: 3, maxLength: 200 }) }, ["query"]),
   AiResult: obj({
     label: str("AI-Assisted"), disclaimer: str("Suggestions are AI-assisted. Names, prices and availability come from our menu."), summary: str("Here are 2 picks for you."),
@@ -101,12 +81,8 @@ op("get", "/home", "Catalog", "Home screen bundle (categories, best sellers, act
 op("get", "/branches", "Branches", "List branches", { auth: "public", data: list("Branch") });
 op("get", "/branches/{id}", "Branches", "Get one branch", { auth: "public", params: [idParam()], data: ref("Branch") });
 op("get", "/branches/{id}/pickup-slots", "Branches", "Pickup slots for today with remaining capacity (Level 3)", { auth: "public", params: [idParam()], data: ref("PickupSlots") });
-op("patch", "/branches/{id}", "Branches", "Set the pickup-slot capacity of a branch (admin)", { auth: "staff", params: [idParam()], body: obj({ slotCapacity: int(5, { minimum: 1, maximum: 50 }) }, ["slotCapacity"]), data: ref("Branch"), codes: [422] });
 
 op("get", "/categories", "Catalog", "List categories with product counts", { auth: "public", data: list("Category") });
-op("post", "/categories", "Catalog", "Create a category (admin)", { auth: "staff", body: obj({ key: str("beans"), label: str("Coffee Beans") }, ["key", "label"]), data: ref("Category"), ok: 201, codes: [409, 422] });
-op("patch", "/categories/{key}", "Catalog", "Rename a category (admin)", { auth: "staff", params: [{ name: "key", in: "path", required: true, schema: S("string") }], body: obj({ label: str("Beans") }, ["label"]), data: ref("Category"), codes: [422] });
-op("delete", "/categories/{key}", "Catalog", "Delete an empty category (admin)", { auth: "staff", params: [{ name: "key", in: "path", required: true, schema: S("string") }], ok: 204, codes: [409] });
 
 op("get", "/products", "Catalog", "Search, filter, sort and paginate products", {
   auth: "optional", paged: true, data: list("Product"),
@@ -122,20 +98,7 @@ op("get", "/products", "Catalog", "Search, filter, sort and paginate products", 
 });
 op("get", "/products/{id}", "Catalog", "Get one product", { auth: "optional", params: [idParam()], data: ref("Product") });
 op("get", "/products/{id}/image", "Catalog", "Product image (binary)", { auth: "public", params: [idParam()], raw: "image/jpeg" });
-op("put", "/products/{id}/image", "Catalog", "Replace a product image (admin, base64, max 1 MB)", { auth: "staff", params: [idParam()], body: obj({ contentType: str("image/jpeg"), data: str("<base64>") }, ["contentType", "data"]), data: S("object"), codes: [422] });
-op("post", "/products", "Catalog", "Create a product (admin)", { auth: "staff", body: ref("ProductInput"), data: ref("Product"), ok: 201, codes: [422] });
-op("put", "/products/{id}", "Catalog", "Replace a product (admin)", { auth: "staff", params: [idParam()], body: ref("ProductInput"), data: ref("Product"), codes: [422] });
-op("patch", "/products/{id}", "Catalog", "Change some product fields (admin)", { auth: "staff", params: [idParam()], body: obj({ price: num(145), available: bool(false), stock: int(10), stockReason: str("recount") }), data: ref("Product"), codes: [422] });
-op("delete", "/products/{id}", "Catalog", "Delete a product (admin). Soft-deleted when it appears in an order.", { auth: "staff", params: [idParam()], ok: 204 });
-op("get", "/products/{id}/stock-adjustments", "Inventory", "Stock audit trail for a product (admin)", { auth: "staff", params: [idParam()], data: list("StockAdjustment") });
-op("post", "/products/{id}/stock-adjustments", "Inventory", "Adjust stock with a reason (admin)", { auth: "staff", params: [idParam()], body: ref("StockAdjustmentInput"), data: ref("StockAdjustment"), ok: 201, codes: [422] });
 
-op("get", "/coupons", "Coupons", "List coupons with usage counts (admin)", { auth: "staff", data: list("Coupon") });
-op("post", "/coupons", "Coupons", "Create a coupon (admin)", { auth: "staff", body: ref("CouponInput"), data: ref("Coupon"), ok: 201, codes: [409, 422] });
-op("get", "/coupons/{id}", "Coupons", "Get a coupon (admin)", { auth: "staff", params: [idParam()], data: ref("Coupon") });
-op("patch", "/coupons/{id}", "Coupons", "Update or deactivate a coupon (admin)", { auth: "staff", params: [idParam()], body: obj({ active: bool(false), usageLimit: int(50) }), data: ref("Coupon"), codes: [422] });
-op("delete", "/coupons/{id}", "Coupons", "Delete an unused coupon (admin)", { auth: "staff", params: [idParam()], ok: 204, codes: [409] });
-op("get", "/admin/dashboard", "Admin", "Operational summary (admin)", { auth: "staff", data: ref("Dashboard") });
 
 op("get", "/favorites", "Favorites", "List favorites", { auth: "user", data: list("Product") });
 op("post", "/favorites", "Favorites", "Add a favorite", { auth: "user", body: obj({ productId: int(3) }, ["productId"]), data: ref("Product"), ok: 201, codes: [404, 422] });
@@ -154,7 +117,7 @@ op("post", "/checkout", "Checkout", "Create an order and a payment session (requ
   data: obj({ order: ref("Order"), payment: obj({ method: str("ewallet"), status: str("pending"), checkoutUrl: str("https://pg-sandbox.paymaya.com/checkout?id=chk_123") }) }),
 });
 
-op("get", "/orders", "Orders", "List my orders (staff see all, with filters)", {
+op("get", "/orders", "Orders", "List my orders (with filters)", {
   auth: "user", paged: true, data: list("Order"), codes: [422],
   query: [
     { name: "status", in: "query", schema: S("string", { enum: ["active", "past", "pending_payment", "paid", "preparing", "ready", "completed", "cancelled", "expired"] }) },
@@ -169,7 +132,6 @@ op("post", "/orders/{id}/cancel", "Orders", "Cancel an unpaid order (a paid orde
 op("post", "/orders/{id}/reorder", "Orders", "Put the items of an old order back in the cart", { auth: "user", params: [idParam()], data: S("object") });
 op("post", "/orders/{id}/reconcile", "Orders", "Ask the gateway for the real payment status (missed-webhook recovery)", { auth: "user", params: [idParam()], data: ref("Order"), codes: [409, 503] });
 op("post", "/orders/{id}/retry-payment", "Orders", "New payment session after a failed attempt", { auth: "user", params: [idParam()], data: obj({ order: ref("Order"), payment: S("object") }), codes: [403, 409, 503] });
-op("patch", "/orders/{id}/status", "Orders", "Move an order through preparing, ready, completed (admin/barista)", { auth: "floor", params: [idParam()], body: obj({ status: { type: "string", enum: ["preparing", "ready", "completed", "cancelled"], example: "preparing" } }, ["status"]), data: ref("Order"), codes: [409, 422] });
 
 op("get", "/payments/sandbox/{sessionId}", "Payments", "Mock hosted payment page (development only, HTML)", { auth: "public", params: [{ name: "sessionId", in: "path", required: true, schema: S("string") }], raw: "text/html" });
 for (const action of ["pay", "cancel", "fail"]) op("post", `/payments/sandbox/{sessionId}/${action}`, "Payments", `Mock page: customer chooses ${action} (development only)`, { auth: "public", params: [{ name: "sessionId", in: "path", required: true, schema: S("string") }], redirect: true });
@@ -198,7 +160,7 @@ op("get", "/contact/channels", "Contact", "Support channels", { auth: "public", 
 op("post", "/contact", "Contact", "Send a support message", { auth: "optional", body: obj({ name: str("Maya"), email: str("maya@example.com"), message: str("Where is my order?", { minLength: 10 }), channel: str("email"), orderId: int(1) }, ["name", "email", "message"]), data: S("object"), ok: 201, codes: [422, 429], limited: true });
 
 const ERRORS = {
-  400: ["BAD_REQUEST", "Malformed request"], 401: ["TOKEN_MISSING", "Missing bearer token"], 403: ["FORBIDDEN", "This action is restricted to store staff"],
+  400: ["BAD_REQUEST", "Malformed request"], 401: ["TOKEN_MISSING", "Missing bearer token"], 403: ["FORBIDDEN", "This action is not allowed for your account"],
   404: ["NOT_FOUND", "Resource not found"], 409: ["CONFLICT", "Conflict or illegal state"], 422: ["VALIDATION_ERROR", "Please fix the highlighted fields"],
   429: ["RATE_LIMITED", "Too many requests. Please wait a moment."], 503: ["SERVICE_UNAVAILABLE", "Service unavailable"],
 };
@@ -229,8 +191,7 @@ for (const o of ops) {
     responses[String(status)] = { description: "Success", content: { "application/json": { schema, example: body } } };
   }
   const codes = new Set(o.codes || []);
-  if (["user", "staff", "floor"].includes(o.auth)) codes.add(401);
-  if (o.auth === "staff" || o.auth === "floor") codes.add(403);
+  if (o.auth === "user") codes.add(401);
   if ((o.params || []).length && !codes.has(404)) codes.add(404);
   if (o.body) codes.add(422);
   if (o.limited) codes.add(429);
@@ -244,10 +205,8 @@ for (const o of ops) {
     ...(o.body ? { requestBody: { required: true, content: { "application/json": { schema: o.body, example: exampleOf(o.body) } } } } : {}),
     responses,
   };
-  if (["user", "staff", "floor"].includes(o.auth)) operation.security = [{ bearerAuth: [] }];
+  if (o.auth === "user") operation.security = [{ bearerAuth: [] }];
   if (o.auth === "optional") operation.security = [{}, { bearerAuth: [] }];
-  if (o.auth === "staff") operation.description = "Requires the **admin** role. A customer token receives 403.";
-  if (o.auth === "floor") operation.description = "Requires the **admin** or **barista** role. Baristas may only set preparing, ready and completed.";
   if (o.auth === "signature") operation.description = "No bearer token. The request is authenticated by the HMAC signature of the raw body. A missing or wrong signature returns 401 and changes nothing. Replaying an event id is a harmless duplicate.";
   paths[o.path] = { ...(paths[o.path] || {}), [o.method]: operation };
 }

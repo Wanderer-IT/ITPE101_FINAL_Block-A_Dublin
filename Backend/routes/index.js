@@ -1,5 +1,5 @@
 const express = require("express");
-const { authenticate, optionalAuthenticate, requireRole } = require("../middleware/auth");
+const { authenticate, optionalAuthenticate } = require("../middleware/auth");
 const rateLimit = require("../middleware/rateLimit");
 const v = require("../middleware/validators");
 const auth = require("../controllers/authController");
@@ -9,7 +9,6 @@ const cart = require("../controllers/cartController");
 const orders = require("../controllers/orderController");
 const payments = require("../controllers/paymentController");
 const extras = require("../controllers/rewardController");
-const admin = require("../controllers/adminController");
 const health = require("../controllers/healthController");
 const queryGuard = require("../middleware/queryGuard");
 const config = require("../config");
@@ -19,8 +18,6 @@ router.use(queryGuard);
 const authLimiter = rateLimit("login");
 const publicLimiter = rateLimit("public", 60);
 const aiLimiter = rateLimit("AI", config.ai.rateLimitPerMin);
-const staff = [authenticate, requireRole("admin")];
-const floor = [authenticate, requireRole("admin", "barista")];
 
 router.get("/health", health.check);
 
@@ -37,30 +34,11 @@ router.delete("/users/me/payment-methods/:id", authenticate, users.removePayment
 router.get("/home", optionalAuthenticate, catalog.home);
 router.get("/branches", catalog.listBranches);
 router.get("/branches/:id", catalog.getBranch);
-router.get("/branches/:id/pickup-slots", admin.pickupSlots);
-router.patch("/branches/:id", ...staff, v.validateBranchPatch, admin.setSlotCapacity);
+router.get("/branches/:id/pickup-slots", catalog.pickupSlots);
 router.get("/categories", catalog.categories);
-router.post("/categories", ...staff, v.validateCategoryCreate, admin.createCategory);
-router.patch("/categories/:key", ...staff, v.validateCategoryPatch, admin.updateCategory);
-router.delete("/categories/:key", ...staff, admin.deleteCategory);
 router.get("/products", optionalAuthenticate, catalog.listProducts);
 router.get("/products/:id", optionalAuthenticate, catalog.getProduct);
 router.get("/products/:id/image", catalog.getProductImage);
-router.put("/products/:id/image", ...staff, catalog.setProductImage);
-router.post("/products", ...staff, v.validateProductCreate, catalog.createProduct);
-router.put("/products/:id", ...staff, v.validateProductCreate, catalog.replaceProduct);
-router.patch("/products/:id", ...staff, v.validateProductPatch, catalog.patchProduct);
-router.delete("/products/:id", ...staff, catalog.deleteProduct);
-router.get("/products/:id/stock-adjustments", ...staff, admin.stockHistory);
-router.post("/products/:id/stock-adjustments", ...staff, v.validateStockAdjustment, admin.adjustStock);
-
-router.get("/coupons", ...staff, admin.listCoupons);
-router.post("/coupons", ...staff, v.validateCouponCreate, admin.createCoupon);
-router.get("/coupons/:id", ...staff, admin.getCoupon);
-router.patch("/coupons/:id", ...staff, v.validateCouponPatch, admin.updateCoupon);
-router.delete("/coupons/:id", ...staff, admin.deleteCoupon);
-
-router.get("/admin/dashboard", ...staff, admin.dashboard);
 
 router.get("/favorites", authenticate, catalog.listFavorites);
 router.post("/favorites", authenticate, v.validateFavorite, catalog.addFavorite);
@@ -81,7 +59,6 @@ router.post("/orders/:id/cancel", authenticate, orders.cancel);
 router.post("/orders/:id/reorder", authenticate, orders.reorder);
 router.post("/orders/:id/reconcile", authenticate, orders.reconcile);
 router.post("/orders/:id/retry-payment", authenticate, orders.retryPayment);
-router.patch("/orders/:id/status", ...floor, v.validateOrderStatus, orders.updateStatus);
 
 router.get("/payments/sandbox/:sessionId", payments.sandboxPage);
 router.post("/payments/sandbox/:sessionId/pay", payments.sandboxPay);

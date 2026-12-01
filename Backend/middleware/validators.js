@@ -40,22 +40,6 @@ exports.validatePaymentMethod = validateBody({
   label: { type: "string", max: 60 },
 });
 
-const productRules = {
-  name: { type: "string", required: true, min: 2, max: 80 },
-  description: { type: "string", max: 300 },
-  category: { type: "string", required: true, min: 2, max: 30, pattern: /^[a-z0-9-]+$/, patternMessage: "category must be a lowercase key such as hot" },
-  price: { type: "number", required: true, min: 1, max: 5000 },
-  imageUrl: { type: "string", max: 300 },
-  stock: { type: "integer", required: true, min: 0, max: 10000 },
-  stockReason: { type: "string", min: 3, max: 200 },
-  isBestSeller: { type: "boolean" },
-  available: { type: "boolean" },
-  plantBased: { type: "boolean" },
-  tags: { type: "array", itemType: "string", max: 12 },
-};
-exports.validateProductCreate = validateBody(productRules);
-exports.validateProductPatch = validateBody(productRules, { partial: true });
-
 exports.validateFavorite = validateBody({ productId: { type: "integer", required: true, min: 1 } });
 
 exports.validateCartItem = validateBody({
@@ -82,7 +66,6 @@ exports.validateCheckout = validateBody({
   note: { type: "string", max: 140 },
 });
 
-exports.validateOrderStatus = validateBody({ status: { type: "string", required: true, enum: ORDER_STATUSES } });
 exports.validateRedeem = validateBody({ rewardId: { type: "integer", required: true, min: 1 } });
 exports.validateAiQuery = validateBody({ query: { type: "string", required: true, min: 3, max: 200 } });
 
@@ -93,37 +76,3 @@ exports.validateContact = validateBody({
   channel: { type: "string", enum: ["chat", "call", "email"] },
   orderId: { type: "integer", min: 1 },
 });
-
-const eitherOneOf = (a, b) => (value, body) => ((body[a] === undefined) === (body[b] === undefined) ? `send exactly one of ${a} or ${b}` : null);
-exports.validateStockAdjustment = validateBody({
-  delta: { type: "integer", min: -10000, max: 10000, custom: eitherOneOf("delta", "setTo") },
-  setTo: { type: "integer", min: 0, max: 10000 },
-  reason: { type: "string", required: true, min: 3, max: 200 },
-});
-
-const couponFields = {
-  title: { type: "string", min: 3, max: 80 },
-  type: { type: "string", enum: ["percent", "fixed"] },
-  value: { type: "number", min: 1, max: 10000 },
-  minSpend: { type: "number", min: 0, max: 100000 },
-  expiresAt: { type: "string", max: 40 },
-  usageLimit: { type: "integer", min: 1, max: 1000000 },
-  perCustomerLimit: { type: "integer", min: 1, max: 100 },
-  active: { type: "boolean" },
-};
-exports.validateCouponCreate = validateBody({
-  code: { type: "string", required: true, min: 3, max: 32, pattern: /^[A-Za-z0-9_-]+$/, patternMessage: "code may only contain letters, numbers, - and _" },
-  ...couponFields,
-  title: { ...couponFields.title, required: true },
-  type: { ...couponFields.type, required: true },
-  value: { ...couponFields.value, required: true },
-  expiresAt: { ...couponFields.expiresAt, required: true },
-});
-exports.validateCouponPatch = validateBody(couponFields, { partial: true });
-
-exports.validateCategoryCreate = validateBody({
-  key: { type: "string", required: true, min: 2, max: 30, pattern: /^[a-z0-9-]+$/, patternMessage: "key must be lowercase letters, numbers or -" },
-  label: { type: "string", required: true, min: 2, max: 40 },
-});
-exports.validateCategoryPatch = validateBody({ label: { type: "string", required: true, min: 2, max: 40 } });
-exports.validateBranchPatch = validateBody({ slotCapacity: { type: "integer", required: true, min: 1, max: 50 } });

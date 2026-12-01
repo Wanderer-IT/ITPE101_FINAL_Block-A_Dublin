@@ -21,7 +21,6 @@ async function main() {
 
   if (process.env.NODE_ENV !== "production") {
     console.log("Demo customer: maya.santos@email.com / Password123");
-    console.log("Demo staff:    admin@brewgo.ph / Admin123!");
   }
 
   setInterval(() => paymentService.sweepStale().catch((e) => console.error(e)), 5 * 60 * 1000).unref();

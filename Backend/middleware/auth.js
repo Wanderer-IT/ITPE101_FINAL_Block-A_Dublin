@@ -1,6 +1,6 @@
 const { sessions, users } = require("../repositories");
 const { acquire } = require("../utils/mutex");
-const { UnauthorizedError, ForbiddenError } = require("../utils/errors");
+const { UnauthorizedError } = require("../utils/errors");
 
 const READ_ONLY = new Set(["GET", "HEAD", "OPTIONS"]);
 
@@ -42,9 +42,4 @@ async function optionalAuthenticate(req, res, next) {
   next();
 }
 
-const requireRole = (...roles) => (req, res, next) => {
-  if (!req.user || !roles.includes(req.user.role)) throw new ForbiddenError("This action is restricted to store staff", "FORBIDDEN");
-  next();
-};
-
-module.exports = { authenticate, optionalAuthenticate, requireRole };
+module.exports = { authenticate, optionalAuthenticate };

@@ -35,11 +35,6 @@ exports.store = async (id, contentType, buffer) => {
   return { productId: product.id, contentType, sizeBytes: buffer.length, imageUrl: exports.imagePath(product.id) };
 };
 
-exports.save = (id, body) => {
-  const raw = typeof body.data === "string" ? body.data.replace(/^data:[^,]*,/, "") : "";
-  return exports.store(id, body.contentType, Buffer.from(raw, "base64"));
-};
-
 const FILE_TYPES = { ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp" };
 const slug = (text) => String(text).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 

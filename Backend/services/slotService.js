@@ -50,9 +50,3 @@ exports.assertAvailable = async (branch, pickupTime) => {
   }
   return slot;
 };
-
-exports.setCapacity = async (branchId, slotCapacity) => {
-  const branch = await branches.findById(branchId);
-  if (!branch) throw new NotFoundError("Branch", "BRANCH_NOT_FOUND");
-  return branches.update(branch.id, { slotCapacity });
-};

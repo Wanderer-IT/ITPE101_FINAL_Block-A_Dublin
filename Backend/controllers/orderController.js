@@ -2,12 +2,11 @@ const orderService = require("../services/orderService");
 const paymentService = require("../services/paymentService");
 const config = require("../config");
 const { parsePagination, escapeHtml } = require("../utils/helpers");
-const { UnprocessableError, ForbiddenError, ConflictError } = require("../utils/errors");
+const { UnprocessableError, ForbiddenError } = require("../utils/errors");
 const { ok, noContent } = require("../utils/respond");
 const { decorateController } = require("../utils/decorators");
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
-const BARISTA_MAY_SET = ["preparing", "ready", "completed"];
 
 function checkListQuery(query) {
   const errors = [];
@@ -40,16 +39,5 @@ module.exports = decorateController("orders", {
     if (order.userId !== req.user.id) throw new ForbiddenError("Only the customer can pay for this order", "FORBIDDEN");
     const result = await paymentService.retry(req.user, order.id);
     ok(res, { order: orderService.toView(result.order), payment: result.payment });
-  },
-  updateStatus: async (req, res) => {
-    const target = req.body.status;
-    if (target === "paid" || target === "expired" || target === "pending_payment") {
-      throw new ConflictError(`Orders cannot be set to "${target}" manually`, "MANUAL_STATUS_NOT_ALLOWED", { allowed: ["preparing", "ready", "completed", "cancelled"] });
-    }
-    if (req.user.role === "barista" && !BARISTA_MAY_SET.includes(target)) {
-      throw new ForbiddenError("Baristas can only move orders through preparing, ready and completed", "FORBIDDEN");
-    }
-    const order = await orderService.getRecordFor(req.user, req.params.id);
-    ok(res, orderService.toView(await orderService.transition(order, target, orderService.actorOf(req.user))));
   },
 });

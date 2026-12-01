@@ -6,7 +6,7 @@ create table if not exists public.users (
   email           text        not null unique,
   phone           text        not null unique,
   password_hash   text        not null,
-  role            text        not null default 'customer' check (role in ('customer', 'barista', 'admin')),
+  role            text        not null default 'customer' check (role in ('customer')),
   address         text,
   avatar_url      text,
   points_balance  integer     not null default 0 check (points_balance >= 0),

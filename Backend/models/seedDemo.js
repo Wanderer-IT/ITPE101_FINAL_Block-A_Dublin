@@ -39,8 +39,6 @@ async function makeOrder({ user, number, status, spec, fulfillment, branchId, br
 const ACCOUNTS = [
   { role: "customer", fullName: "Maya Santos", email: "maya.santos@email.com", phone: "09178902341", address: "Jose Ong St., Saray, Iligan City", password: "Password123" },
   { role: "customer", fullName: "Juan Dela Cruz", email: "juan.delacruz@email.com", phone: "09175550142", address: "Tibanga Highway, Iligan City", password: "Password123" },
-  { role: "admin", fullName: "Brew Go Staff", email: "admin@brewgo.ph", phone: "09170000000", address: "BGC High Street, Taguig City", password: "Admin123!" },
-  { role: "barista", fullName: "Brew Go Barista", email: "barista@brewgo.ph", phone: "09170000001", address: "BGC High Street, Taguig City", password: "Barista123!" },
 ];
 
 async function ensureAccounts() {

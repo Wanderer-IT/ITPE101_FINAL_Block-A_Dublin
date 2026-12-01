@@ -30,7 +30,7 @@ const ACTIVE = ["pending_payment", "paid", "preparing", "ready"];
 const PAST = ["completed", "cancelled", "expired"];
 
 const SYSTEM = { type: "system", id: null };
-const actorOf = (user) => (user ? { type: user.role === "admin" || user.role === "barista" ? user.role : "customer", id: user.id } : SYSTEM);
+const actorOf = (user) => (user ? { type: "customer", id: user.id } : SYSTEM);
 
 exports.STATES = STATES;
 exports.SYSTEM = SYSTEM;
@@ -122,7 +122,7 @@ exports.discard = async (order, { couponUsed = true } = {}) => {
 
 exports.getRecordFor = async (user, id) => {
   const order = await orders.findById(id);
-  if (!order || (order.userId !== user.id && !isStaff(user))) throw new NotFoundError("Order", "ORDER_NOT_FOUND");
+  if (!order || order.userId !== user.id) throw new NotFoundError("Order", "ORDER_NOT_FOUND");
   return order;
 };
 
@@ -150,10 +150,9 @@ exports.toView = (order) => {
 };
 
 const ORDER_STATUS_LIST = Object.keys(STATES);
-const isStaff = (user) => user.role === "admin" || user.role === "barista";
 
 exports.list = async (user, { status, from, to, flagged, search }, paging) => {
-  const mine = isStaff(user) ? await orders.findAll() : await orders.findByUser(user.id);
+  const mine = await orders.findByUser(user.id);
   const wanted = status === "active" ? ACTIVE : status === "past" ? PAST : ORDER_STATUS_LIST.includes(status) ? [status] : null;
   const term = search ? String(search).trim().toUpperCase() : "";
   const filtered = mine
@@ -179,7 +178,7 @@ exports.list = async (user, { status, from, to, flagged, search }, paging) => {
 
 exports.cancel = async (user, id) => {
   const order = await exports.getRecordFor(user, id);
-  if (order.userId !== user.id && user.role !== "admin") throw new NotFoundError("Order", "ORDER_NOT_FOUND");
+  if (order.userId !== user.id) throw new NotFoundError("Order", "ORDER_NOT_FOUND");
   return exports.toView(await exports.transition(order, "cancelled", actorOf(user)));
 };
 
