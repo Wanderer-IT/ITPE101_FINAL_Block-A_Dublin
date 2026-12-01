@@ -70,7 +70,12 @@ class AiProductAdvisor {
       const raw = await this.getProvider().generate({ system: SYSTEM_PROMPT, user: prompt, maxOutputTokens: config.ai.maxOutputTokens, timeoutMs: config.ai.timeoutMs });
       parsed = parse(raw, candidates.map((p) => p.id));
     } catch (error) {
-      console.error(`[ai] provider call failed: ${error instanceof AiOutputError ? "invalid output" : error.reason || error.name}`);
+      console.error(
+        "[ai] provider call failed:",
+        error instanceof AiOutputError ? "invalid output" : error.reason || error.name,
+        "status:", error.status,
+        "detail:", String(error.message).slice(0, 300)
+      );
       throw unavailable();
     }
 
