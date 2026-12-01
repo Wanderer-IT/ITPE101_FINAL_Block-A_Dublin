@@ -11,7 +11,6 @@ async function initDatabase({ seed = true } = {}) {
   return { database: "supabase", seeded: false };
 }
 
-// `npm run seed`: safe to run any number of times. It only adds what is missing (matched by natural keys).
 async function runSeed() {
   database.assertConfigured();
   await database.verify();

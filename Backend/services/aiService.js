@@ -30,14 +30,12 @@ const unavailable = () =>
     fallback: { endpoint: "/api/v1/products", queryParam: "search" },
   });
 
-// ---------- The real service ----------
 class AiProductAdvisor {
   constructor({ getProvider = () => factory.create(), productsRepo = products } = {}) {
     this.getProvider = getProvider;
     this.products = productsRepo;
   }
 
-  // Retrieval: candidates come from the database by keyword search, never from the model.
   async candidates(query) {
     const all = (await this.products.findAll()).filter((p) => !p.deletedAt && productService.isAvailable(p));
     const words = new Set();
@@ -56,7 +54,6 @@ class AiProductAdvisor {
       return { p, score };
     }).sort((a, b) => b.score - a.score || Number(b.p.isBestSeller) - Number(a.p.isBestSeller) || a.p.id - b.p.id);
     const matched = scored.filter((s) => s.score > 0).slice(0, config.ai.maxCandidates);
-    // Too few matches: add best sellers so the model still has something real to choose from.
     const pad = scored.filter((s) => s.score === 0 && s.p.isBestSeller).slice(0, Math.max(0, 6 - matched.length));
     return [...matched, ...pad].map((s) => s.p);
   }
@@ -65,7 +62,6 @@ class AiProductAdvisor {
     if (!config.aiEnabled || simulateOutage) throw unavailable();
     const text = clean(query, config.ai.maxInputChars);
     const candidates = await this.candidates(text);
-    // Privacy (L4-09): only the cleaned request text and public product facts leave the server.
     const payload = candidates.map((p) => ({ id: p.id, name: p.name, category: p.category, price: p.price, tags: p.tags, plantBased: p.plantBased }));
     const prompt = `<customer_request>\n${text}\n</customer_request>\n\nCANDIDATES:\n${JSON.stringify(payload)}`;
 
@@ -78,7 +74,6 @@ class AiProductAdvisor {
       throw unavailable();
     }
 
-    // Final check against the database: only existing, purchasable products are returned (L4-03, L4-05).
     const fresh = await this.products.findByIds(parsed.picks.map((p) => p.productId));
     const byId = new Map(fresh.filter((p) => !p.deletedAt && productService.isAvailable(p)).map((p) => [p.id, p]));
     const picks = parsed.picks.filter((p) => byId.has(p.productId));
@@ -93,7 +88,6 @@ class AiProductAdvisor {
   }
 }
 
-// ---------- Proxy: same interface as the real service, adds caching, logging and a daily budget ----------
 class AiServiceProxy {
   #cache = new Map();
   #day = "";
@@ -138,7 +132,6 @@ class AiServiceProxy {
 const advisor = new AiProductAdvisor();
 const proxy = new AiServiceProxy(advisor, { log: (m) => { if (process.env.LOG_REQUESTS !== "false") console.log(m); } });
 
-// Simulated outages are only honoured outside production so a customer cannot switch the AI off.
 exports.recommend = (query, user, options = {}) => proxy.recommend(query, user, { ...options, simulateOutage: options.simulateOutage && !config.isProduction });
 exports.AiProductAdvisor = AiProductAdvisor;
 exports.AiServiceProxy = AiServiceProxy;

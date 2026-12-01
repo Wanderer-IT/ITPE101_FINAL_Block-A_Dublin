@@ -212,7 +212,6 @@ async function main() {
   r = await call("GET", `/orders/${orderId}`, { token: maya });
   check("points earned: floor((450-45)/10) = 40", r.json.data.pointsEarned === 40);
   r = await call("GET", "/users/me", { token: maya });
-  // A time-of-day mission (e.g. "Morning Ritual", +5) can add a bonus, so require at least the 40 order points.
   const pointsAfter = r.json.data.perks.pointsBalance;
   check("balance went up by at least 40 (order points)", pointsAfter >= pointsBefore + 40);
   r = await call("POST", sessionPath + "/pay", { redirect: "manual" });

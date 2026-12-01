@@ -1,4 +1,3 @@
-// The OpenAPI file is the API contract (T-08, T-10, T-24). This test fails when routes and contract disagree.
 const fs = require("fs");
 const path = require("path");
 

@@ -1,5 +1,3 @@
-// Helmet-equivalent security headers written with Node only (no extra dependency).
-// The API serves JSON, so the default policy blocks everything. /api-docs gets a relaxed CSP for Swagger UI.
 const config = require("../config");
 
 const API_CSP = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'";

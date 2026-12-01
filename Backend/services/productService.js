@@ -68,7 +68,7 @@ exports.list = async (query, paging, user) => {
     availableOnly: query.available === "true",
   }))
     .filter((p) => !p.deletedAt)
-    .filter((p) => isStaff(user) || p.available !== false) // inactive products are hidden from customers (L1-03)
+    .filter((p) => isStaff(user) || p.available !== false)
     .filter((p) => minPrice === undefined || p.price >= minPrice)
     .filter((p) => maxPrice === undefined || p.price <= maxPrice)
     .sort(sort);
@@ -168,7 +168,6 @@ exports.patch = async (id, body, actor = { role: "admin", id: null }) => {
   return adminView(p);
 };
 
-// Products that appear in an order are soft-deleted so order history is never orphaned (L1-09).
 exports.remove = async (id) => {
   const product = await exports.getRecord(id);
   const productId = product.id;

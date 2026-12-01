@@ -1,8 +1,3 @@
-// A small PostgREST + Postgres imitation used by the tests (no real Supabase needed).
-// It knows the real tables: columns (and which are required / have defaults), identity ids, unique indexes,
-// foreign keys (with ON DELETE CASCADE / SET NULL), resource embedding, upserts and the two database functions.
-// Unknown columns, missing required values, duplicate keys and dangling references fail the way the real database does,
-// so a wrong column mapping in db/tables.js shows up in the tests instead of in production.
 const http = require("http");
 const tables = require("../../db/tables");
 
@@ -12,7 +7,6 @@ const R = Symbol("required");
 const NOW = Symbol("now");
 const N = null;
 
-// column -> default. R = NOT NULL without default, N = nullable, NOW = now(), anything else = the literal default.
 const DEFS = {
   audit_log: { pk: "id", cols: { entity: R, entity_id: N, action: R, from_value: N, to_value: N, actor_type: N, actor_id: N, detail: N, at: NOW } },
   branches: { cols: { name: R, address: R, city: N, phone: N, open_time: "07:00", close_time: "21:00", accepts_delivery: true, slot_capacity: 5 } },
@@ -52,7 +46,6 @@ const DEFS = {
   webhook_events: { cols: { event_id: R, provider: R, type: N, session_id: N, reference: N, status: R, deliveries: 1, received_at: NOW, last_delivered_at: N, order_id: N, processed_at: N, error: N }, unique: [["event_id"]] },
 };
 
-// [table, column, referenced table, referenced column, on delete]
 const FKS = [
   ["cart_items", "cart_id", "carts", "id", "cascade"], ["cart_items", "product_id", "products", "id", "cascade"],
   ["carts", "user_id", "users", "id", "cascade"],
@@ -77,8 +70,6 @@ const FKS = [
   ["webhook_events", "order_id", "orders", "id", "setnull"],
 ];
 
-// CHECK constraints are read from supabase/schema.sql itself, so the fake can never drift from the real schema:
-// `col in ('a','b')` lists, `col >= n` / `col > n` bounds, and `col = upper(col)`.
 function parseChecks() {
   const sql = require("fs").readFileSync(require("path").join(__dirname, "../../supabase/schema.sql"), "utf8");
   const checks = {};
@@ -99,7 +90,6 @@ class PgError extends Error {
   constructor(status, code, message) { super(message); this.status = status; this.code = code; }
 }
 
-// Splits "a,b(c,d),e" on the commas that are not inside parentheses.
 function splitTop(text) {
   const parts = [];
   let depth = 0, current = "";
@@ -115,7 +105,6 @@ function splitTop(text) {
 function start() {
   const data = new Map(Object.keys(DEFS).map((t) => [t, new Map()]));
   const sequences = new Map(Object.keys(DEFS).map((t) => [t, 0]));
-  // order numbers (BG-8922 ...) and hosted-payment session numbers are their own database sequences
   const counters = new Map([["orderNumber", 8921], ["gatewaySession", 1000]]);
   const fake = { url: null, key: KEY, counters, requests: 0, failNext: 0, missingTable: false, delayMs: 0, close: null };
 
@@ -131,7 +120,6 @@ function start() {
     if (col !== pkOf(table) && !(col in def(table).cols)) throw new PgError(400, "42703", `column ${table}.${col} does not exist`);
   }
 
-  // ---- filtering --------------------------------------------------------------------------------------------------
   const isNumeric = (v) => typeof v === "number" || (typeof v === "string" && v.trim() !== "" && !Number.isNaN(Number(v)));
   function compare(a, b) {
     if (typeof a === "number" || (isNumeric(a) && isNumeric(b))) return Number(a) - Number(b);
@@ -159,7 +147,6 @@ function start() {
     return [...rowsOf(table).values()].filter((row) => filters.every(([k, raw]) => test(row[k], raw)));
   }
 
-  // ---- reading (select list, embeds, order, paging) ---------------------------------------------------------------
   function embedFk(child, parent) {
     const fk = FKS.find((f) => f[0] === child && f[2] === parent);
     if (!fk) throw new PgError(400, "PGRST200", `no relationship between ${parent} and ${child}`);
@@ -185,7 +172,6 @@ function start() {
     return [...rows].sort((a, b) => { for (const [col, dir] of keys) { const c = compare(a[col] ?? "", b[col] ?? ""); if (c) return c * dir; } return 0; });
   }
 
-  // ---- writing ----------------------------------------------------------------------------------------------------
   function build(table, input, existing) {
     const d = def(table);
     const row = existing ? { ...existing } : {};
@@ -212,7 +198,7 @@ function start() {
   }
   function checkConstraints(table, row) {
     for (const c of CHECKS[table] || []) {
-      if (row[c.col] === null || row[c.col] === undefined) continue; // CHECK passes on NULL, like Postgres
+      if (row[c.col] === null || row[c.col] === undefined) continue;
       if (!c.test(row[c.col])) throw new PgError(400, "23514", `new row for relation "${table}" violates check constraint (${c.text})`);
     }
   }
@@ -220,7 +206,7 @@ function start() {
     const pk = pkOf(table);
     if (ignorePk === undefined && rowsOf(table).has(row[pk])) throw new PgError(409, "23505", `duplicate key value violates unique constraint "${table}_pkey"`);
     for (const cols of def(table).unique || []) {
-      if (cols.some((c) => row[c] === null || row[c] === undefined)) continue; // NULLs never collide
+      if (cols.some((c) => row[c] === null || row[c] === undefined)) continue;
       for (const other of rowsOf(table).values()) {
         if (other[pk] === ignorePk) continue;
         if (cols.every((c) => other[c] === row[c])) throw new PgError(409, "23505", `duplicate key value violates unique constraint "${table}_${cols.join("_")}_key"`);
@@ -251,7 +237,6 @@ function start() {
     rowsOf(table).delete(row[pk]);
   }
 
-  // ---- database functions -----------------------------------------------------------------------------------------
   const rpcs = {
     next_id({ p_name }) {
       if (p_name === "cartItem") { sequences.set("cart_items", sequences.get("cart_items") + 1); return sequences.get("cart_items"); }
@@ -311,7 +296,6 @@ function start() {
           const inputs = Array.isArray(body) ? body : [body];
           const upsert = /resolution=merge-duplicates/.test(req.headers.prefer || "");
           const conflictCols = (param("on_conflict") || pkOf(table)).split(",");
-          // all-or-nothing, like one SQL statement: work on a copy and swap it in only when every row is valid
           const backup = new Map(rowsOf(table));
           const seqBackup = sequences.get(table);
           const saved = [];
@@ -378,23 +362,18 @@ function start() {
     fake.url = `http://localhost:${server.address().port}`;
     fake.close = () => new Promise((r) => server.close(r));
 
-    // ---- helpers for assertions in the tests (camelCase collection names, like the repositories) ----
     const tableOf = (collection) => tables.spec(collection).table;
     fake.tableNames = () => [...data.keys()];
     fake.table = (name) => rowsOf(name);
     fake.totalRows = () => [...data.values()].reduce((n, m) => n + m.size, 0);
     fake.count = (collection) => rowsOf(tableOf(collection)).size;
-    // the stored row, exactly as in the table (snake_case columns)
     fake.row = (collection, id) => rowsOf(tableOf(collection)).get(Number(id));
-    // all stored records of a collection, shaped like the application's documents
     fake.all = (collection) => {
       const spec = tables.spec(collection);
       return [...rowsOf(spec.table).values()].map((r) => tables.fromRow(collection, project(spec.table, r, spec.embed ? `*,${spec.embed}` : "*")));
     };
     fake.doc = (collection, id) => fake.all(collection).find((d) => d.id === Number(id));
-    // edit columns directly, like someone using the Supabase table editor
     fake.edit = (collection, id, columns) => { Object.assign(fake.row(collection, id), columns); };
-    // insert straight into a table (bulk test data)
     fake.seedRows = (table, rows) => { for (const input of rows) { const row = build(table, input); checkConstraints(table, row); rowsOf(table).set(row[pkOf(table)], row); } };
     resolve(fake);
   }));

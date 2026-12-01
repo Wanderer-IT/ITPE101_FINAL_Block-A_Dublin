@@ -36,7 +36,6 @@ async function makeOrder({ user, number, status, spec, fulfillment, branchId, br
   });
 }
 
-// Demo accounts (test-only credentials, listed in the README). Matched by email so re-running never duplicates them.
 const ACCOUNTS = [
   { role: "customer", fullName: "Maya Santos", email: "maya.santos@email.com", phone: "09178902341", address: "Jose Ong St., Saray, Iligan City", password: "Password123" },
   { role: "customer", fullName: "Juan Dela Cruz", email: "juan.delacruz@email.com", phone: "09175550142", address: "Tibanga Highway, Iligan City", password: "Password123" },
@@ -64,7 +63,7 @@ async function seedDemoData() {
   await seedCatalog();
   const accounts = await ensureAccounts();
   const { user: maya, created } = accounts["maya.santos@email.com"];
-  if (!created) return { seeded: false }; // demo history already exists
+  if (!created) return { seeded: false };
   const now = new Date();
   const minutesAgo = (m) => new Date(now.getTime() - m * 60000);
 

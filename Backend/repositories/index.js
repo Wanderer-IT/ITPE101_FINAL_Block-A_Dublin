@@ -22,7 +22,6 @@ class UserRepository extends BaseRepository {
   }
 }
 
-// Only a SHA-256 hash of the bearer token is stored, so a database leak does not leak usable sessions.
 const hashToken = (token) => crypto.createHash("sha256").update(String(token)).digest("hex");
 
 class SessionRepository extends BaseRepository {

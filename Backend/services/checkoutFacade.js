@@ -13,8 +13,6 @@ const { ConflictError, UnprocessableError, BadRequestError } = require("../utils
 
 const KEY_FORMAT = /^[A-Za-z0-9_.:-]{8,128}$/;
 
-// Facade + composition: the controller calls one method (checkout). The facade is *composed of* collaborators
-// (cart, coupons, pricing, inventory, slots, orders, payments) that are injected, instead of inheriting from them.
 class CheckoutFacade {
   #deps;
 
@@ -48,7 +46,6 @@ class CheckoutFacade {
     if (!idempotencyKey) throw new BadRequestError("The Idempotency-Key header is required for checkout", "IDEMPOTENCY_KEY_REQUIRED");
     if (!KEY_FORMAT.test(idempotencyKey)) throw new BadRequestError("Idempotency-Key must be 8-128 characters (letters, numbers, - _ . :)", "IDEMPOTENCY_KEY_INVALID");
 
-    // The same key + same body returns the same order; the same key + different body is rejected (L2-08).
     const fingerprint = JSON.stringify(body, Object.keys(body).sort());
     const previous = await d.idempotency.find(user.id, idempotencyKey);
     if (previous) {
@@ -62,7 +59,6 @@ class CheckoutFacade {
     await d.inventory.assertAvailable(lines);
     const { branch, deliveryAddress } = await this.#validateRules(user, body);
 
-    // Prices, discounts and totals are always recomputed from database records. Client-sent amounts are not read (L2-02).
     const subtotal = lines.reduce((s, l) => s + l.lineTotal, 0);
     const couponCode = body.couponCode || cart.couponCode;
     const coupon = couponCode ? await d.coupons.resolve(couponCode, user, subtotal) : null;

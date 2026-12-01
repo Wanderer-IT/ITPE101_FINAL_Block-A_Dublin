@@ -1,11 +1,3 @@
--- Brew Go database schema (Supabase / PostgreSQL). One dedicated table per kind of record.
--- Run this whole file once in the Supabase SQL Editor (it is safe to run again: every statement is "if not exists" / "or replace").
--- The API connects with the service_role key, which bypasses Row Level Security; RLS is switched on with no policies,
--- so the public anon key can read and write nothing.
---
--- Tables: users, sessions, categories, branches, products, product_images, carts + cart_items, favorites, orders + order_items +
--- order_status_history, payment_methods, payment_sessions, rewards, user_coupons, promo_coupons + promo_coupon_uses, points_ledger,
--- streaks, mission_log, notifications, idempotency_keys, contact_messages, stock_reservations, stock_adjustments, webhook_events, audit_log.
 
 
 create table if not exists public.users (
@@ -382,8 +374,6 @@ begin
   end loop;
 end $$;
 
--- If rows were ever copied in with explicit ids (for example a data migration), move every id counter past the highest id so
--- the next insert does not collide with an existing row. Safe to run any number of times.
 do $$
 declare r record; m bigint;
 begin

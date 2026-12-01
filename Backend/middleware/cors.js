@@ -1,8 +1,6 @@
 const config = require("../config");
 const { AppError } = require("../utils/errors");
 
-// Only the configured origins may call the API from a browser (S-09). Wildcards are removed in config.
-// Requests without an Origin header (Postman, server-to-server webhooks) are not browser requests and pass through.
 module.exports = function cors(req, res, next) {
   const origin = req.headers.origin;
   if (origin) {

@@ -6,9 +6,6 @@ const { ConflictError, UnprocessableError } = require("../utils/errors");
 
 const stockProblem = (problems) => new ConflictError("Some items are no longer available in the quantity you chose", "INSUFFICIENT_STOCK", problems);
 
-// Inventory is a collaborator of the checkout (composition): it owns stock rules and reservations.
-// Stock is only ever changed through Postgres-side conditional updates (the adjust_column database function), so it can never go below 0
-// even when two checkouts race for the last unit (L2-03).
 class InventoryService {
   constructor({ productsRepo = products, reservationsRepo = stockReservations, adjustmentsRepo = stockAdjustments } = {}) {
     this.products = productsRepo;
@@ -36,7 +33,6 @@ class InventoryService {
     if (problems.length) throw stockProblem(problems);
   }
 
-  /** Atomically take stock for every line; rolls back what it took if any line cannot be satisfied. */
   async take(lines) {
     const taken = [];
     for (const [productId, quantity] of InventoryService.need(lines)) {
@@ -55,7 +51,6 @@ class InventoryService {
     return Promise.all(taken.map((t) => this.products.adjust(t.productId, "stock", t.quantity)));
   }
 
-  /** Record the reservation (order, product, quantity, expiry) for stock that take() already removed. */
   async reserve(order, lines, { committed = false } = {}) {
     const expiresAt = new Date(Date.now() + config.payment.pendingExpiryMinutes * 60000).toISOString();
     for (const [productId, quantity] of InventoryService.need(lines)) {
@@ -75,19 +70,16 @@ class InventoryService {
     return expiresAt;
   }
 
-  /** Payment confirmed (or cash order accepted): the reserved stock is now sold. */
   async commit(orderId) {
     for (const r of await this.reservations.findByOrder(orderId)) {
       if (r.status === "active") await this.reservations.update(r.id, { status: "committed" });
     }
   }
 
-  /** Cancelled / failed / expired: give the stock back exactly once. */
   release(order, reason = "released", { force = false } = {}) {
     return withLock(`inventory:${order.id}`, async () => {
       const found = await this.reservations.findByOrder(order.id);
       if (!found.length) {
-        // Orders created before reservations existed (or a checkout that failed before reserving): use the order items.
         if (force || order.status === "pending_payment" || order.payment?.status === "pending") {
           await this.putBack(order.items.map((i) => ({ productId: i.productId, quantity: i.quantity })));
         }
@@ -108,7 +100,6 @@ class InventoryService {
     return active.length ? active.map((r) => r.expiresAt).sort()[0] : null;
   }
 
-  /** Admin stock change with an audit record: previous value, new value, reason, actor, timestamp (L1-10). */
   adjust(productId, { delta, setTo, reason }, actor) {
     return withLock(`stock:${productId}`, async () => {
       const product = await this.products.findById(productId);

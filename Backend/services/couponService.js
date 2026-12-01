@@ -6,7 +6,6 @@ const { nowIso } = require("../utils/helpers");
 const countOf = (list, id) => list.filter((x) => x === id).length;
 const limitOf = (record) => (record.perCustomerLimit === undefined ? 1 : record.perCustomerLimit);
 
-// Every rejection is HTTP 422 with its own error code and never changes the total (L2-01).
 function assertPromoUsable(record, user, subtotal) {
   if (record.active === false) throw new UnprocessableError("This coupon is not active", "COUPON_INACTIVE");
   if (Date.parse(record.expiresAt) < Date.now()) throw new UnprocessableError("This coupon has expired", "COUPON_EXPIRED");
@@ -53,7 +52,6 @@ const changePromoUsers = (promoId, change) =>
     if (promo) await promoCoupons.update(promo.id, { usedBy: change(promo.usedBy || []) });
   });
 
-// Re-checks the limits inside the lock, so two simultaneous checkouts cannot both take the last use.
 exports.markUsed = async (coupon, user, orderId) => {
   if (!coupon) return;
   if (coupon.kind === "reward") {
@@ -78,7 +76,6 @@ exports.release = async (coupon, userId) => {
   });
 };
 
-// ---- Staff management (CRUD) ----
 const view = (c) => ({
   id: c.id, code: c.code, title: c.title, type: c.type, value: c.value, minSpend: c.minSpend, expiresAt: c.expiresAt,
   usageLimit: c.usageLimit == null ? null : c.usageLimit, perCustomerLimit: limitOf(c), active: c.active !== false,

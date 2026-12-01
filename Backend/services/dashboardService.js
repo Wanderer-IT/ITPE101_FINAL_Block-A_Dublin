@@ -3,7 +3,6 @@ const { orders } = require("../repositories");
 const inventory = require("./inventoryService");
 const { money, nowIso } = require("../utils/helpers");
 
-// Operational summary for staff (L1-12). Every figure is computed from the orders and products tables on each call.
 exports.summary = async () => {
   const all = await orders.findAll();
   const paid = all.filter((o) => o.payment && o.payment.status === "paid");

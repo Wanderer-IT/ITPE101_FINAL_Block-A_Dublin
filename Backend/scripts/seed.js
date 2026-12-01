@@ -1,5 +1,3 @@
-// npm run seed - adds the demo data (5 categories, 20 products, 3 branches, 3 coupons, 4 accounts).
-// Safe to run repeatedly: records are matched by natural keys, so nothing is duplicated.
 const { runSeed } = require("../db/bootstrap");
 
 runSeed()

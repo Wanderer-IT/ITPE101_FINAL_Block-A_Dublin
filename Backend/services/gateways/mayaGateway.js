@@ -92,5 +92,4 @@ class MayaProvider extends PaymentProvider {
   }
 }
 
-// MayaAdapter is kept as an alias for older imports.
 module.exports = { MayaClient, MayaProvider, MayaAdapter: MayaProvider, mapStatus };

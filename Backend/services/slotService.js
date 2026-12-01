@@ -3,9 +3,6 @@ const { branches, orders } = require("../repositories");
 const { manilaShift, manilaDateKey } = require("../utils/helpers");
 const { ConflictError, NotFoundError } = require("../utils/errors");
 
-// Level 3 feature 1: pickup-slot capacity. A branch can prepare only so many pickup orders per 15-minute slot.
-// The rule changes the data model (branch.slotCapacity, order.pickupSlot), the API (GET /branches/:id/pickup-slots,
-// SLOT_FULL on checkout) and the staff workflow (PATCH /branches/:id).
 const COUNTED = ["pending_payment", "paid", "preparing"];
 const toMinutes = (hhmm) => { const [h, m] = hhmm.split(":").map(Number); return h * 60 + m; };
 const toLabel = (minutes) => `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;

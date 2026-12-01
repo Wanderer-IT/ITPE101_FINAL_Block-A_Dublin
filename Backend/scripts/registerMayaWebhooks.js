@@ -8,7 +8,6 @@ const SHARED_SANDBOX_SECRET_HASHES = [
   "a26f5cd88070a7225051423db8167f9f996e97bea56c53bf537a9b3a573ed0f5",
   "e910c87dc8190217acfcc15cd7d7dbcd466055cd8dc64a27357a4917034294c1",
 ];
-// Only SHA-256 hashes of the shared public sandbox keys are kept, so no key text lives in the repository.
 const sha256 = (v) => require("crypto").createHash("sha256").update(v).digest("hex");
 
 const EVENTS = ["PAYMENT_SUCCESS", "PAYMENT_FAILED", "PAYMENT_EXPIRED", "PAYMENT_CANCELLED"];

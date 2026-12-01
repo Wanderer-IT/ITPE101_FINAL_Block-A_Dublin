@@ -37,7 +37,6 @@ ${active ? `<form method="post" action="${base}/pay"><button class="pay" type="s
   sandboxPay: (req, res) => sandboxAction("pay", req, res),
   sandboxCancel: (req, res) => sandboxAction("cancel", req, res),
   sandboxFail: (req, res) => sandboxAction("fail", req, res),
-  // Signed webhook: HMAC-SHA256 of the raw body must match X-Webhook-Signature (401 otherwise).
   webhook: async (req, res) => {
     webhookService.verifySignature(req.rawBody, req.get("X-Webhook-Signature"));
     const { id, type, data } = req.body || {};

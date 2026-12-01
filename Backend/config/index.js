@@ -18,7 +18,6 @@ const port = Number(process.env.PORT) || 3000;
 const frontendUrl = process.env.FRONTEND_URL || "http://localhost:5173";
 const nodeEnv = process.env.NODE_ENV || "development";
 const isProduction = nodeEnv === "production";
-// No built-in defaults for credentials: they must come from the environment (S-06).
 const supabaseUrl = (process.env.SUPABASE_URL || "").trim().replace(/\/+$/, "");
 const supabaseKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
 const geminiKey = process.env.GEMINI_API_KEY || "";
@@ -31,12 +30,10 @@ module.exports = {
   port,
   publicApiUrl: process.env.PUBLIC_API_URL || `http://localhost:${port}`,
   frontendUrl,
-  // Wildcard origins are never allowed (S-09).
   corsOrigins: (process.env.CORS_ORIGINS || `${frontendUrl},http://localhost:5173,http://localhost:4173`)
     .split(",")
     .map((s) => s.trim())
     .filter((s) => s && s !== "*"),
-  // In production there is no fallback secret: an unset secret makes every webhook fail closed.
   webhookSecret: process.env.WEBHOOK_SECRET || (isProduction ? "" : "whsec_dev_only_change_me"),
   aiEnabled: process.env.AI_ENABLED !== "false",
   tokenTtlHours: Number(process.env.TOKEN_TTL_HOURS) || 12,

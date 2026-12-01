@@ -1,4 +1,3 @@
-// S-14: in production the API only answers over HTTPS (the hosting proxy sets X-Forwarded-Proto).
 const config = require("../config");
 const { AppError } = require("../utils/errors");
 

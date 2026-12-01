@@ -8,7 +8,7 @@ class GeminiProvider extends AiProvider {
     const { apiKey, model, baseUrl } = this.settings;
     if (!apiKey) throw new AiProviderError("no_key", "GEMINI_API_KEY is not set");
     const data = await this.postJson(`${baseUrl}/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
-      headers: { "x-goog-api-key": apiKey }, // header, not a query string, so the key never lands in URLs or logs
+      headers: { "x-goog-api-key": apiKey },
       timeoutMs,
       body: {
         systemInstruction: { parts: [{ text: system }] },

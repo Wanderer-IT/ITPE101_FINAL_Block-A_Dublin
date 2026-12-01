@@ -1,4 +1,3 @@
-// Factory Method for AI providers: callers never name a concrete class.
 const config = require("../../config");
 const GeminiProvider = require("./GeminiProvider");
 const OpenAiProvider = require("./OpenAiProvider");

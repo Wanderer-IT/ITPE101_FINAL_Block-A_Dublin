@@ -3,8 +3,6 @@ const { addDays, nowIso } = require("../utils/helpers");
 const { buildOptionGroups } = require("../services/optionTemplates");
 const { imagePath } = require("../services/imageService");
 
-// Idempotent: every record is matched by its natural key (category key, product name, branch name, coupon code),
-// so running the seed again adds only what is missing and never creates duplicates (L1-13).
 async function seedCatalog() {
   for (const [key, label] of [["hot", "Hot"], ["iced", "Iced"], ["pastries", "Pastries"], ["beans", "Coffee Beans"], ["merch", "Merchandise"]]) {
     if (!(await categories.findAll({ key })).length) await categories.create({ key, label, createdAt: nowIso() });

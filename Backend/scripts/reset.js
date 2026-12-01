@@ -1,5 +1,3 @@
-// npm run reset - wipes the DEVELOPMENT database and seeds it again. It refuses to run in production
-// and needs an explicit --yes, so production data can never be deleted by accident (T-09).
 const config = require("../config");
 const database = require("../db/supabase");
 const { runSeed } = require("../db/bootstrap");

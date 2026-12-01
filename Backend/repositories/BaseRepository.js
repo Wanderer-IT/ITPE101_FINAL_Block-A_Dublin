@@ -17,7 +17,6 @@ class BaseRepository {
     return list.length ? db.select(this.name, {}, { ids: list }) : [];
   }
 
-  // The database assigns the id (identity column) and returns the saved document.
   create(data) { return db.insert(this.name, data); }
 
   update(id, changes) { return db.update(this.name, id, changes); }

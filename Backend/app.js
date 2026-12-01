@@ -8,14 +8,13 @@ const routes = require("./routes");
 const docs = require("./routes/docs");
 const app = express();
 app.disable("x-powered-by");
-app.set("query parser", "extended"); // Express 5 defaults to "simple"; extended parses ?a[$ne]=x into an object so queryGuard (S-05) can reject it
-app.set("trust proxy", 1); // behind the hosting provider's HTTPS proxy, so req.ip and X-Forwarded-Proto are right
+app.set("query parser", "extended");
+app.set("trust proxy", 1);
 app.use(requestId);
 app.use(securityHeaders);
 app.use(httpsOnly);
 app.use(cors);
 
-// The raw body is kept on req.rawBody: webhook signatures are computed over the exact bytes received (S-07).
 const keepRaw = (req, res, buf) => { req.rawBody = buf; };
 const jsonSmall = express.json({ limit: "100kb", verify: keepRaw });
 const jsonLarge = express.json({ limit: "2mb", verify: keepRaw });

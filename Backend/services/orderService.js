@@ -15,7 +15,6 @@ class OrderState {
   constructor(name, next) { this.name = name; this.next = next; }
   canMoveTo(target) { return this.next.includes(target); }
 }
-// A paid order is never reversed here: refunds are out of scope, so paid -> cancelled is not an allowed transition.
 class PendingPaymentState extends OrderState { constructor() { super("pending_payment", ["paid", "cancelled", "expired"]); } }
 class PaidState extends OrderState { constructor() { super("paid", ["preparing"]); } }
 class PreparingState extends OrderState { constructor() { super("preparing", ["ready"]); } }
@@ -114,7 +113,6 @@ exports.withOrder = (id, fn) =>
 exports.moveLocked = move;
 exports.transition = (order, target, actor = SYSTEM) => exports.withOrder(order.id, (fresh) => move(fresh, target, actor));
 
-// Used only when checkout fails half-way: nothing was shown to the customer, so the record is removed.
 exports.discard = async (order, { couponUsed = true } = {}) => {
   await inventory.release(order, "checkout_failed", { force: true });
   await inventory.discard(order.id);

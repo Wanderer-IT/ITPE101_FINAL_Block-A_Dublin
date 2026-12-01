@@ -1,5 +1,3 @@
-// Service-level integration tests: real services + real repositories + the fake Supabase REST server.
-// They need no Express, no internet and no API keys, and clean up by running against a fresh fake database.
 process.env.LOG_REQUESTS = "false";
 process.env.PAYMENT_PROVIDER = "mock";
 process.env.AI_PROVIDER = "mock";
@@ -230,7 +228,6 @@ async function main(fake) {
   e = await rejects(paymentService.retry(maya, o2.id));
   check("a paid order cannot be paid again -> 409", e && e.status === 409);
 
-  // Missed webhook: gateway says paid, nobody told us
   await cartService.addItem(maya, { productId: tote.id, quantity: 1 });
   const o3 = (await checkout.checkout(maya, { fulfillment: "pickup", paymentMethod: "card" }, "key-miss-0001")).data.order;
   await (require("../services/payments/PaymentProviderFactory").create("mock")).simulate(o3.payment.sessionId, "pay");
@@ -238,7 +235,6 @@ async function main(fake) {
   await paymentService.reconcile(await repos.orders.findById(o3.id));
   check("reconciliation recovers the order from the gateway", (await repos.orders.findById(o3.id)).status === "paid");
 
-  // Expiry by sweeper
   await cartService.addItem(maya, { productId: tote.id, quantity: 1 });
   const o4 = (await checkout.checkout(maya, { fulfillment: "pickup", paymentMethod: "card" }, "key-expire-001")).data.order;
   const before4 = (await repos.products.findById(tote.id)).stock;
@@ -248,7 +244,6 @@ async function main(fake) {
   check("sweeper moves an abandoned order to 'expired' and releases stock", o4db.status === "expired" && o4db.payment.status === "expired" && (await repos.products.findById(tote.id)).stock === before4 + 1);
   check("expired order history shows the system actor", o4db.statusHistory.pop().actor.type === "system");
 
-  // Amount mismatch (L2-09)
   await cartService.addItem(maya, { productId: tote.id, quantity: 1 });
   const o5 = (await checkout.checkout(maya, { fulfillment: "pickup", paymentMethod: "card" }, "key-mismatch-1")).data.order;
   const gw = factory.create("mock");
@@ -405,7 +400,6 @@ async function main(fake) {
   const mockAnswer = await aiService.recommend("I need something cold and sweet", maya);
   check("end-to-end with the offline provider returns database products", mockAnswer.products.length > 0 && mockAnswer.products.every((p) => p.isAvailable));
 
-  // HTTP providers against a local fake provider server (no real key, no internet)
   const seen = [];
   const fakeAi = http.createServer((req, res) => {
     let raw = ""; req.on("data", (c) => (raw += c));

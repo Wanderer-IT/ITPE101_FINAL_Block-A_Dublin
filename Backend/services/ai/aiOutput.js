@@ -1,24 +1,18 @@
-// The model's text is untrusted input. Nothing from it reaches the customer until it has been parsed, checked
-// against a schema, and every product id has been matched to a real, purchasable database record (L4-03, L4-04).
 class AiOutputError extends Error {}
 
 const clean = (value, max) => String(value).replace(/[<>\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
 
 function extractJson(text) {
   const raw = String(text || "").trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
-  try { return JSON.parse(raw); } catch { /* try the outermost braces */ }
+  try { return JSON.parse(raw); } catch {  }
   const start = raw.indexOf("{");
   const end = raw.lastIndexOf("}");
   if (start !== -1 && end > start) {
-    try { return JSON.parse(raw.slice(start, end + 1)); } catch { /* fall through */ }
+    try { return JSON.parse(raw.slice(start, end + 1)); } catch {  }
   }
   throw new AiOutputError("model output is not valid JSON");
 }
 
-/**
- * Expected: { "picks": [ { "productId": 3, "reason": "text" } ], "summary": "text" }
- * Unknown ids, duplicates, wrong types and missing fields are discarded. A structurally wrong document is rejected.
- */
 exports.parse = (text, allowedIds, { maxPicks = 5 } = {}) => {
   const doc = extractJson(text);
   if (!doc || typeof doc !== "object" || Array.isArray(doc) || !Array.isArray(doc.picks)) {

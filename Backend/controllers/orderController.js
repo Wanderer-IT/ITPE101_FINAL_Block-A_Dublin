@@ -43,7 +43,6 @@ module.exports = decorateController("orders", {
   },
   updateStatus: async (req, res) => {
     const target = req.body.status;
-    // Payment states only change through verified gateway events, never by hand (L2-05, L2-06).
     if (target === "paid" || target === "expired" || target === "pending_payment") {
       throw new ConflictError(`Orders cannot be set to "${target}" manually`, "MANUAL_STATUS_NOT_ALLOWED", { allowed: ["preparing", "ready", "completed", "cancelled"] });
     }

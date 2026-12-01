@@ -1,8 +1,6 @@
 const config = require("../config");
 const { TooManyRequestsError } = require("../utils/errors");
 
-// Fixed-window limiter. Keyed by signed-in user when there is one, otherwise by IP.
-// An in-memory counter is enough for the single-instance deployment described in the README.
 module.exports = function rateLimit(name, max = config.rateLimit.max, windowMs = config.rateLimit.windowMs) {
   const hits = new Map();
   return (req, res, next) => {

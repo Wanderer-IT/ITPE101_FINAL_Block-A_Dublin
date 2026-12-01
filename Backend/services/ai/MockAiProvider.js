@@ -1,7 +1,5 @@
 const { AiProvider } = require("./AiProvider");
 
-// Offline provider for automated tests and development without a key (AI_PROVIDER=mock).
-// It reads the CANDIDATES block of the prompt and picks by keyword. It is NOT a real AI and is not used for the demo.
 const SYNONYMS = {
   sweet: ["sweet", "dessert", "sugary", "treat"], creamy: ["creamy", "cream", "smooth", "milky"],
   strong: ["strong", "bold", "wake", "energy", "tired", "caffeine"], iced: ["cold", "iced", "ice", "refreshing", "summer"],

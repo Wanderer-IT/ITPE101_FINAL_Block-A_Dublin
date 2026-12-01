@@ -1,4 +1,3 @@
-// S-05: query-string values must be plain strings. Arrays or nested objects such as ?category[$ne]=x are rejected.
 const { UnprocessableError } = require("../utils/errors");
 
 module.exports = function queryGuard(req, res, next) {

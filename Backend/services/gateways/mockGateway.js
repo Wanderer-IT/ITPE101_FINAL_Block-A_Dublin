@@ -3,7 +3,6 @@ const PaymentProvider = require("../payments/PaymentProvider");
 const { paymentSessions } = require("../../repositories");
 const { nextId } = require("../../db/supabase");
 
-// Offline stand-in used for development and automated tests (PAYMENT_PROVIDER=mock). Never used in production.
 class MockProvider extends PaymentProvider {
   get name() { return "mock"; }
 
@@ -22,7 +21,6 @@ class MockProvider extends PaymentProvider {
     return { sessionId: s.sessionId, status: s.status, amount: s.amount / 100, currency: s.currency || config.currency, reference: s.reference };
   }
 
-  /** Test helper: what the customer did on the hosted page. */
   async simulate(sessionId, action) {
     const s = await paymentSessions.findOne({ sessionId });
     const next = { pay: "paid", cancel: "cancelled", fail: "failed" }[action];

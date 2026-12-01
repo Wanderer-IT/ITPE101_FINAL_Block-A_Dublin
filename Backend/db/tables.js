@@ -1,6 +1,3 @@
-// Maps the application's documents (camelCase objects) to the dedicated Supabase tables (snake_case columns).
-// One table per collection, with child tables where a document owns a list (order items, cart items, ...).
-// The services keep working with plain objects; only this file knows the column names.
 
 const snake = (s) => s.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`);
 const camel = (s) => s.replace(/_([a-z0-9])/g, (_, c) => c.toUpperCase());
@@ -17,14 +14,6 @@ const COUPON_COLUMNS = { code: "coupon_code", kind: "coupon_kind", id: "coupon_r
 
 const invert = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [v, k]));
 
-// A spec describes one collection:
-//   table     - the Postgres table
-//   idCol     - primary key column (almost always "id")
-//   renames   - document field -> column, where the plain camelCase -> snake_case rule is not enough
-//   omit      - columns that exist in the table but are not part of the document
-//   embed     - PostgREST resource embedding added to every select, so children arrive with the parent
-//   toRow     - extra column values derived from nested document fields
-//   fromRow   - builds nested document fields back from the row (and its embedded children)
 const SPECS = {
   users: { table: "users", omit: ["updated_at"], normalize: { email: (v) => String(v).trim().toLowerCase() } },
   sessions: { table: "sessions" },
@@ -92,7 +81,6 @@ const spec = (collection) => {
 
 const columnFor = (s, field) => s.renames[field] || snake(field);
 
-// Flattens nested document fields into columns. With `partial`, only the fields present are returned.
 function toRow(collection, doc) {
   const s = spec(collection);
   const row = {};
@@ -168,7 +156,6 @@ function fromRow(collection, row) {
   return doc;
 }
 
-// Child rows to insert/replace for a document. Each entry: { table, rows } where rows get the parent id added by the caller.
 function childRows(collection, doc) {
   if (collection === "orders") {
     return {
@@ -191,7 +178,6 @@ function childRows(collection, doc) {
 
 const historyRow = (h) => ({ status: h.status, at: h.at, actor_type: (h.actor && h.actor.type) || "system", actor_id: h.actor && h.actor.id !== undefined ? h.actor.id : null });
 
-// Document path (as used by the repositories: "userId", "payment.sessionId") -> column name.
 function whereColumn(collection, path) {
   const s = spec(collection);
   if (collection === "orders") {

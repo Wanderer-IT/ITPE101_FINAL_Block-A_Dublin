@@ -42,7 +42,6 @@ async function optionalAuthenticate(req, res, next) {
   next();
 }
 
-// requireRole("admin") or requireRole("admin", "barista"). The check always runs on the server (L1-02, S-03).
 const requireRole = (...roles) => (req, res, next) => {
   if (!req.user || !roles.includes(req.user.role)) throw new ForbiddenError("This action is restricted to store staff", "FORBIDDEN");
   next();

@@ -1,5 +1,3 @@
-// npm run openapi:build - regenerates openapi.json (and openapi.yaml when python3 + PyYAML exist) from one source.
-// tests/openapi.test.js fails if routes/index.js and this contract ever disagree.
 const fs = require("fs");
 const path = require("path");
 
@@ -83,7 +81,6 @@ const pageParams = [
   { name: "limit", in: "query", schema: int(20, { minimum: 1, maximum: 50 }), description: "Maximum 50" },
 ];
 
-// auth: public | user | staff (admin only) | floor (admin or barista)
 const ops = [];
 const op = (method, p, tag, summary, o = {}) => ops.push({ method, path: p, tag, summary, ...o });
 const list = (schemaName) => ({ type: "array", items: ref(schemaName) });

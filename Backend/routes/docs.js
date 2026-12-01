@@ -1,5 +1,3 @@
-// Live Swagger UI (T-11). Served at /api-docs; the specification itself is openapi.json / openapi.yaml in the repo root.
-// swagger-ui-dist is loaded from a pinned CDN version so the API needs no extra npm dependency.
 const express = require("express");
 const fs = require("fs");
 const path = require("path");

@@ -61,7 +61,6 @@ function validateBody(schema, { partial = false, forbid = ["id"] } = {}) {
       if (message) errors.push({ field, message });
     }
     if (errors.length) throw new UnprocessableError("Please fix the highlighted fields", "VALIDATION_ERROR", errors);
-    // Unknown fields are stripped so handlers only ever see documented input (T-03).
     for (const key of Object.keys(body)) if (!(key in schema)) delete body[key];
     next();
   };

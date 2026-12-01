@@ -30,7 +30,6 @@ async function request(method, path, { body, prefer } = {}) {
   }
   const text = await res.text();
   if (res.status === 409 && /"code"\s*:\s*"23505"/.test(text)) {
-    // A unique index rejected the row (for example a duplicate webhook event id). Callers decide what that means.
     const duplicate = new Error("Duplicate record");
     duplicate.code = "DUPLICATE_RECORD";
     throw duplicate;
@@ -83,8 +82,6 @@ async function insertChildren(collection, parentId, doc) {
   }
 }
 
-// Inserts one document: the parent row first, then its child rows. If a child insert fails the parent is removed again,
-// so a half-written order or cart is never left behind.
 async function insert(collection, data) {
   const spec = tables.spec(collection);
   const rows = await request("POST", `${spec.table}?select=${spec.idCol}`, { body: tables.toRow(collection, data), prefer: "return=representation" });
@@ -123,7 +120,6 @@ async function updateChildren(collection, id, changes) {
   }
 }
 
-// Applies a partial change to one document. Returns the saved document, or undefined when it does not exist.
 async function update(collection, id, changes) {
   const spec = tables.spec(collection);
   const patch = tables.toRow(collection, changes);
@@ -149,18 +145,13 @@ async function remove(collection, where = {}, { ids } = {}) {
 
 const rpc = (name, args) => request("POST", `rpc/${name}`, { body: args });
 
-// Atomic "column = column + delta" in the database (stock, points). Returns the new value, or null when the row is missing
-// or the result would drop below `min`. The database function only accepts products.stock and users.points_balance/lifetime_points.
 function adjust(collection, id, field, delta, min = null) {
   const spec = tables.spec(collection);
   return rpc("adjust_column", { p_table: spec.table, p_id: Number(id), p_column: tables.snake(field), p_delta: delta, p_min: min });
 }
 
-// Counters that are not a plain table id: order numbers, hosted-payment session numbers, cart line ids.
 const nextId = (name) => rpc("next_id", { p_name: name });
 
-// Used only by the development reset script (scripts/reset.js), never by request handlers.
-// Children first, so foreign keys never block the delete.
 const RESET_ORDER = [
   "auditLog", "webhookEvents", "stockAdjustments", "stockReservations", "idempotency", "contactMessages", "notifications",
   "missionLog", "streaks", "ledger", "userCoupons", "orders", "carts", "favorites", "paymentMethods", "sessions",
@@ -187,7 +178,6 @@ async function isEmpty() {
   return true;
 }
 
-// Startup check: the tables answer and the database functions exist (adjusting by 0 on a row that does not exist changes nothing).
 async function verify() {
   const empty = await isEmpty();
   await adjust("products", 0, "stock", 0);
