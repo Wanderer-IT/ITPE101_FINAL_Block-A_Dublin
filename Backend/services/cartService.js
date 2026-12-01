@@ -16,7 +16,11 @@ async function buildLines(cart) {
   const lines = [];
   cart.items.forEach((item) => {
     const product = byId.get(item.productId);
-    const priced = productService.resolveOptions(product, item.options);
+    // Items saved before an options change may hold options the product no longer has. Keep only the still-valid ones instead of failing the whole cart.
+    const keys = (product.optionGroups || []).map((g) => g.key);
+    const saved = Object.fromEntries(Object.entries(item.options || {}).filter(([k]) => keys.includes(k)));
+    let priced;
+    try { priced = productService.resolveOptions(product, saved); } catch { priced = productService.resolveOptions(product, {}); }
     const sameProductQty = cart.items.filter((i) => i.productId === item.productId).reduce((s, i) => s + i.quantity, 0);
     const issues = [];
     if (!productService.isAvailable(product)) issues.push({ code: "PRODUCT_UNAVAILABLE", message: `${product.name} is currently unavailable` });
