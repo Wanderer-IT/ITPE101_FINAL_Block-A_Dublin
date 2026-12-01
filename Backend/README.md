@@ -4,7 +4,7 @@ REST API for the **Brew Go** coffee-ordering application (ITPE101 Final Project:
 Node.js + Express, Supabase (Postgres), Maya sandbox payments, Gemini/OpenAI for the AI assistant. Base path: `/api/v1`.
 
 ## Deployed application
-- **Frontend (React, Netlify):** https://projectfinals-dublin.netlify.app
+- **Frontend (React, Netlify):** https://projectfinals-dublin-rtlf.netlify.app
 - **API base URL:** https://new-folder-t1n5.onrender.com/api/v1 - Swagger UI: https://new-folder-t1n5.onrender.com/api-docs (free Render instances sleep when idle: open the health URL first to wake it)
 
 ## Prerequisites
