@@ -16,7 +16,6 @@ async function buildLines(cart) {
   const lines = [];
   cart.items.forEach((item) => {
     const product = byId.get(item.productId);
-    // Items saved before an options change may hold options the product no longer has. Keep only the still-valid ones instead of failing the whole cart.
     const keys = (product.optionGroups || []).map((g) => g.key);
     const saved = Object.fromEntries(Object.entries(item.options || {}).filter(([k]) => keys.includes(k)));
     let priced;
