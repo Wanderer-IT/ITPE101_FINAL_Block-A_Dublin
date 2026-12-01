@@ -20,7 +20,6 @@ Tests: slot capacity -> `tests/services.test.js` "Level 3: pickup-slot capacity"
 |---|---|---|
 | Duplicate email/phone | `authService.register` + unique index | 409 `EMAIL_TAKEN`, `PHONE_TAKEN` |
 | Wrong login | `authService.login` (generic message) | 401 `INVALID_CREDENTIALS` |
-| Admin-only routes | `requireRole("admin")` | 401 `TOKEN_MISSING`, 403 `FORBIDDEN` |
 | Client price/total ignored | checkout recomputes from DB | - |
 | Not enough stock | `InventoryService.assertAvailable/take` | 409 `INSUFFICIENT_STOCK` |
 | Last unit race | atomic conditional update | one 201, one 409 |
@@ -30,11 +29,9 @@ Tests: slot capacity -> `tests/services.test.js` "Level 3: pickup-slot capacity"
 | Same Idempotency-Key | `checkoutFacade` | same order returned; changed body -> 409 `IDEMPOTENCY_KEY_REUSED`; missing -> 400 |
 | Cash only for pickup | `#validateRules` | 422 `PAYMENT_METHOD_NOT_ALLOWED` |
 | Pickup time inside opening hours and >= 10 min ahead | `#validateRules` | 422 `VALIDATION_ERROR` |
-| Full pickup slot | `slotService.assertAvailable` | 409 `SLOT_FULL` |
 | Illegal status change | `OrderState.canMoveTo` | 409 `ILLEGAL_ORDER_STATE` |
 | Cancel a paid order | state machine (no `paid -> cancelled`) | 409 `ILLEGAL_ORDER_STATE` |
 | Mark paid by hand | `orderController.updateStatus` | 409 `MANUAL_STATUS_NOT_ALLOWED` |
-| Barista beyond floor statuses | `orderController.updateStatus` | 403 `FORBIDDEN` |
 | Other customer's order | `orderService.getRecordFor` | 404 `ORDER_NOT_FOUND` |
 | Paying twice | `paymentService.retry` | 409 `ORDER_ALREADY_PAID` |
 | Payment amount/currency differs | `paymentService.applyLocked` | order flagged, stays `pending_payment` |
