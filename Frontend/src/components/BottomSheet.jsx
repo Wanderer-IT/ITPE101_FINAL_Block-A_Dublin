@@ -1,15 +1,17 @@
 import { useEffect, useId, useRef } from "react";
 import Icon from "./Icon";
 
-// Slide-up drawer (filters, add card, QR code...). Closes with Escape or a tap on the backdrop.
 export default function BottomSheet({ open, onClose, title, children }) {
   const titleId = useId();
   const panelRef = useRef(null);
 
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
   useEffect(() => {
     if (!open) return undefined;
     const previouslyFocused = document.activeElement;
-    const onKey = (e) => { if (e.key === "Escape") onClose(); };
+    const onKey = (e) => { if (e.key === "Escape") onCloseRef.current(); };
     document.addEventListener("keydown", onKey);
     document.body.classList.add("no-scroll");
     panelRef.current?.focus();
@@ -18,7 +20,7 @@ export default function BottomSheet({ open, onClose, title, children }) {
       document.body.classList.remove("no-scroll");
       previouslyFocused?.focus?.();
     };
-  }, [open, onClose]);
+  }, [open]); 
 
   if (!open) return null;
   return (
