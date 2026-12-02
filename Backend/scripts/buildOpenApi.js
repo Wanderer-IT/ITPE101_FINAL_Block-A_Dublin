@@ -129,7 +129,7 @@ op("post", "/checkout", "Checkout", "Create an order and a payment session (requ
 op("get", "/orders", "Orders", "List my orders (with filters)", {
   auth: "user", paged: true, data: list("Order"), codes: [422],
   query: [
-    { name: "status", in: "query", schema: S("string", { enum: ["active", "past", "pending_payment", "paid", "preparing", "ready", "completed", "cancelled", "expired"] }) },
+    { name: "status", in: "query", schema: S("string", { enum: ["active", "past", "in_progress", "called_off", "pending_payment", "paid", "preparing", "ready", "completed", "cancelled", "expired"] }) },
     { name: "from", in: "query", schema: S("string", { format: "date" }), description: "Staff: first day (YYYY-MM-DD)" },
     { name: "to", in: "query", schema: S("string", { format: "date" }), description: "Staff: last day (YYYY-MM-DD)" },
     { name: "flagged", in: "query", schema: S("string", { enum: ["true", "false"] }), description: "Staff: only orders with a payment mismatch" },

@@ -2165,6 +2165,8 @@ paths:
           enum:
           - active
           - past
+          - in_progress
+          - called_off
           - pending_payment
           - paid
           - preparing

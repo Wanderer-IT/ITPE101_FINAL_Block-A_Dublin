@@ -7,6 +7,7 @@ const { ok, noContent } = require("../utils/respond");
 const { decorateController } = require("../utils/decorators");
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const LIST_GROUPS = ["active", "past", "in_progress", "called_off"]; // in_progress = paid/preparing/ready, called_off = cancelled/expired (staff tabs)
 const BARISTA_MAY_SET = ["preparing", "ready", "completed"];
 
 function checkListQuery(query) {
@@ -15,8 +16,8 @@ function checkListQuery(query) {
     if (query[f] !== undefined && (!DATE.test(query[f]) || Number.isNaN(Date.parse(query[f])))) errors.push({ field: f, message: `${f} must be a date like 2026-11-29` });
   });
   if (query.from && query.to && query.from > query.to) errors.push({ field: "from", message: "from cannot be after to" });
-  if (query.status !== undefined && ![...Object.keys(orderService.STATES), "active", "past"].includes(query.status)) {
-    errors.push({ field: "status", message: `status must be one of: ${[...Object.keys(orderService.STATES), "active", "past"].join(", ")}` });
+  if (query.status !== undefined && ![...Object.keys(orderService.STATES), ...LIST_GROUPS].includes(query.status)) {
+    errors.push({ field: "status", message: `status must be one of: ${[...Object.keys(orderService.STATES), ...LIST_GROUPS].join(", ")}` });
   }
   if (query.flagged !== undefined && !["true", "false"].includes(query.flagged)) errors.push({ field: "flagged", message: "flagged must be true or false" });
   if (errors.length) throw new UnprocessableError("Invalid query parameters", "VALIDATION_ERROR", errors);
