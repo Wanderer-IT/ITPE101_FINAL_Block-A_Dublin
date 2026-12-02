@@ -30,6 +30,7 @@ const StaffOrderDetail = lazy(() => import("./pages/staff/StaffOrderDetail"));
 const AdminDashboard = lazy(() => import("./pages/staff/AdminDashboard"));
 const AdminProducts = lazy(() => import("./pages/staff/AdminProducts"));
 const BaristaMenu = lazy(() => import("./pages/staff/BaristaMenu"));
+const StaffHelp = lazy(() => import("./pages/staff/StaffHelp"));
 
 // Pages that show the bottom tab bar. Checkout, product detail and payment pages use their own sticky action bar instead.
 const NAV_PATHS = ["/", "/products", "/orders", "/rewards", "/profile", "/favorites", "/ai-assistant", "/contact"];
@@ -51,6 +52,7 @@ export default function App() {
             <Route path="/staff/orders" element={<StaffOrders />} />
             <Route path="/staff/orders/:id" element={<StaffOrderDetail />} />
             <Route path="/staff/menu" element={<BaristaMenu />} />
+            <Route path="/staff/help" element={<StaffHelp />} />
             <Route element={<ProtectedRoute role="admin" />}>
               <Route path="/staff/dashboard" element={<AdminDashboard />} />
               <Route path="/staff/products" element={<AdminProducts />} />

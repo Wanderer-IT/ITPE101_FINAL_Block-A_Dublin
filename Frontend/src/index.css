@@ -3562,3 +3562,12 @@ legend.co-card__head + * {
   min-height: 0;
   padding: 0;
 }
+/* ---------- staff: Customer Help ---------- */
+.help-tile__message {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

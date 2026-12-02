@@ -3034,6 +3034,239 @@ paths:
       - bearerAuth: []
       description: Requires the **admin** role. A customer or barista token receives
         403.
+  /staff/help:
+    get:
+      tags:
+      - Admin
+      summary: 'Customer Help inbox: messages customers sent from the Contact page
+        (admin/barista)'
+      operationId: get_staff_help
+      parameters:
+      - name: status
+        in: query
+        schema:
+          type: string
+          enum:
+          - open
+          - closed
+          - all
+      - name: search
+        in: query
+        schema:
+          type: string
+        description: Ticket number, name, email or message text
+      - name: page
+        in: query
+        schema:
+          type: integer
+          example: 1
+          minimum: 1
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          example: 20
+          minimum: 1
+          maximum: 50
+        description: Maximum 50
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/HelpRequest'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+                required:
+                - success
+                - data
+                additionalProperties: false
+              example:
+                success: true
+                data:
+                - id: 7
+                  ticketId: CT-1007
+                  name: Keth Bahian
+                  email: keth@example.com
+                  message: My iced latte was missing its oat milk.
+                  channel: email
+                  status: open
+                  orderId: 12
+                  orderNumber: '8921'
+                  isCustomerAccount: true
+                  createdAt: '2026-12-02T07:51:00.000Z'
+                meta:
+                  page: 1
+                  limit: 20
+                  total: 20
+                  totalPages: 1
+                  hasNext: false
+        '401':
+          description: Missing bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              example:
+                success: false
+                error:
+                  code: TOKEN_MISSING
+                  message: Missing bearer token
+                requestId: 5b1c9d1e-3b5f-4a52-9a1b-2f3a9c1d7e11
+        '403':
+          description: This action is not allowed for your account
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              example:
+                success: false
+                error:
+                  code: FORBIDDEN
+                  message: This action is not allowed for your account
+                requestId: 5b1c9d1e-3b5f-4a52-9a1b-2f3a9c1d7e11
+        '422':
+          description: Please fix the highlighted fields
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              example:
+                success: false
+                error:
+                  code: VALIDATION_ERROR
+                  message: Please fix the highlighted fields
+                requestId: 5b1c9d1e-3b5f-4a52-9a1b-2f3a9c1d7e11
+      security:
+      - bearerAuth: []
+      description: Requires the **admin** or **barista** role. Baristas may only set
+        preparing, ready and completed.
+  /staff/help/{id}:
+    patch:
+      tags:
+      - Admin
+      summary: Mark a help request open or closed (admin/barista)
+      operationId: patch_staff_help_id
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Numeric id
+        schema:
+          type: integer
+          minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum:
+                  - open
+                  - closed
+                  example: closed
+              required:
+              - status
+              additionalProperties: false
+            example:
+              status: closed
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    $ref: '#/components/schemas/HelpRequest'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+                required:
+                - success
+                - data
+                additionalProperties: false
+              example:
+                success: true
+                data:
+                  id: 7
+                  ticketId: CT-1007
+                  name: Keth Bahian
+                  email: keth@example.com
+                  message: My iced latte was missing its oat milk.
+                  channel: email
+                  status: open
+                  orderId: 12
+                  orderNumber: '8921'
+                  isCustomerAccount: true
+                  createdAt: '2026-12-02T07:51:00.000Z'
+        '401':
+          description: Missing bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              example:
+                success: false
+                error:
+                  code: TOKEN_MISSING
+                  message: Missing bearer token
+                requestId: 5b1c9d1e-3b5f-4a52-9a1b-2f3a9c1d7e11
+        '403':
+          description: This action is not allowed for your account
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              example:
+                success: false
+                error:
+                  code: FORBIDDEN
+                  message: This action is not allowed for your account
+                requestId: 5b1c9d1e-3b5f-4a52-9a1b-2f3a9c1d7e11
+        '404':
+          description: Resource not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              example:
+                success: false
+                error:
+                  code: NOT_FOUND
+                  message: Resource not found
+                requestId: 5b1c9d1e-3b5f-4a52-9a1b-2f3a9c1d7e11
+        '422':
+          description: Please fix the highlighted fields
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              example:
+                success: false
+                error:
+                  code: VALIDATION_ERROR
+                  message: Please fix the highlighted fields
+                requestId: 5b1c9d1e-3b5f-4a52-9a1b-2f3a9c1d7e11
+      security:
+      - bearerAuth: []
+      description: Requires the **admin** or **barista** role. Baristas may only set
+        preparing, ready and completed.
   /payments/sandbox/{sessionId}:
     get:
       tags:
@@ -4221,6 +4454,52 @@ components:
           type: array
           items:
             type: object
+      additionalProperties: false
+    HelpRequest:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 7
+        ticketId:
+          type: string
+          example: CT-1007
+        name:
+          type: string
+          example: Keth Bahian
+        email:
+          type: string
+          example: keth@example.com
+        message:
+          type: string
+          example: My iced latte was missing its oat milk.
+        channel:
+          type: string
+          example: email
+          enum:
+          - chat
+          - call
+          - email
+        status:
+          type: string
+          example: open
+          enum:
+          - open
+          - closed
+        orderId:
+          type: integer
+          example: 12
+          nullable: true
+        orderNumber:
+          type: string
+          example: '8921'
+          nullable: true
+        isCustomerAccount:
+          type: boolean
+          example: true
+        createdAt:
+          type: string
+          example: '2026-12-02T07:51:00.000Z'
       additionalProperties: false
     Category:
       type: object

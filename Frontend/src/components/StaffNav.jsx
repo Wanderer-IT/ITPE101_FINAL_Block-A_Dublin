@@ -13,6 +13,7 @@ export default function StaffNav() {
     { to: "/staff/orders", label: "Orders", icon: "bag" },
     ...(isAdmin ? [] : [{ to: "/staff/menu", label: "Menu", icon: "cup" }]),
     ...(isAdmin ? [{ to: "/staff/products", label: "Products", icon: "cup" }] : []),
+    { to: "/staff/help", label: "Help", icon: "help" }, // page title is "Customer Help"; short label so the phone tab bar still fits
   ];
   return (
     <nav className="bottom-nav" aria-label="Staff">

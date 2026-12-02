@@ -26,6 +26,11 @@ const schemas = {
     generatedAt: str("2026-11-29T08:00:00.000Z"), currency: str("PHP"), totalOrders: int(12), paidOrders: int(9), grossSales: num(3450), pendingOrders: int(2), ordersByStatus: S("object"),
     lowStockThreshold: int(5), lowStock: arr(obj({ id: int(12), name: str("Almond Croissant"), category: str("pastries"), stock: int(3) })), flaggedPayments: arr(S("object")),
   }),
+  HelpRequest: obj({
+    id: int(7), ticketId: str("CT-1007"), name: str("Keth Bahian"), email: str("keth@example.com"), message: str("My iced latte was missing its oat milk."),
+    channel: str("email", { enum: ["chat", "call", "email"] }), status: str("open", { enum: ["open", "closed"] }),
+    orderId: int(12, { nullable: true }), orderNumber: str("8921", { nullable: true }), isCustomerAccount: bool(true), createdAt: str("2026-12-02T07:51:00.000Z"),
+  }),
   Category: obj({ key: str("beans"), label: str("Coffee Beans"), productCount: int(3) }),
   Branch: obj({ id: int(1), name: str("BGC High Street"), address: str("9th Ave cor. 28th St"), city: str("Taguig City"), openTime: str("07:00"), closeTime: str("21:00"), phone: str("02 8123 4567"), acceptsDelivery: bool(true), slotCapacity: int(5) }),
   PickupSlots: obj({
@@ -139,6 +144,14 @@ op("post", "/orders/{id}/retry-payment", "Orders", "New payment session after a 
 op("patch", "/orders/{id}/status", "Orders", "Move an order through preparing, ready, completed (admin/barista)", { auth: "floor", params: [idParam()], body: obj({ status: { type: "string", enum: ["preparing", "ready", "completed", "cancelled"], example: "preparing" } }, ["status"]), data: ref("Order"), codes: [409, 422] });
 op("patch", "/products/{id}", "Catalog", "Change a product's stock or availability (admin)", { auth: "admin", params: [idParam()], body: obj({ price: num(145), available: bool(false), stock: int(10), stockReason: str("recount") }), data: ref("Product"), codes: [422] });
 op("get", "/admin/dashboard", "Admin", "Operational summary (admin)", { auth: "admin", data: ref("Dashboard") });
+op("get", "/staff/help", "Admin", "Customer Help inbox: messages customers sent from the Contact page (admin/barista)", {
+  auth: "floor", paged: true, data: list("HelpRequest"), codes: [422],
+  query: [
+    { name: "status", in: "query", schema: S("string", { enum: ["open", "closed", "all"] }) },
+    { name: "search", in: "query", schema: S("string"), description: "Ticket number, name, email or message text" },
+  ],
+});
+op("patch", "/staff/help/{id}", "Admin", "Mark a help request open or closed (admin/barista)", { auth: "floor", params: [idParam()], body: obj({ status: { type: "string", enum: ["open", "closed"], example: "closed" } }, ["status"]), data: ref("HelpRequest"), codes: [404, 422] });
 
 op("get", "/payments/sandbox/{sessionId}", "Payments", "Mock hosted payment page (development only, HTML)", { auth: "public", params: [{ name: "sessionId", in: "path", required: true, schema: S("string") }], raw: "text/html" });
 for (const action of ["pay", "cancel", "fail"]) op("post", `/payments/sandbox/{sessionId}/${action}`, "Payments", `Mock page: customer chooses ${action} (development only)`, { auth: "public", params: [{ name: "sessionId", in: "path", required: true, schema: S("string") }], redirect: true });

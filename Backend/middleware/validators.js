@@ -54,6 +54,8 @@ const productPatchRules = {
 exports.validateProductPatch = validateBody(productPatchRules, { partial: true });
 exports.validateOrderStatus = validateBody({ status: { type: "string", required: true, enum: ORDER_STATUSES } });
 
+exports.validateHelpStatus = validateBody({ status: { type: "string", required: true, enum: ["open", "closed"] } });
+
 exports.validateFavorite = validateBody({ productId: { type: "integer", required: true, min: 1 } });
 
 exports.validateCartItem = validateBody({

@@ -46,6 +46,8 @@ router.get("/products/:id/image", catalog.getProductImage);
 router.patch("/products/:id", ...adminOnly, v.validateProductPatch, catalog.patchProduct);
 
 router.get("/admin/dashboard", ...adminOnly, staffCtl.dashboard);
+router.get("/staff/help", ...floor, staffCtl.helpList);
+router.patch("/staff/help/:id", ...floor, v.validateHelpStatus, staffCtl.helpSetStatus);
 
 router.get("/favorites", authenticate, catalog.listFavorites);
 router.post("/favorites", authenticate, v.validateFavorite, catalog.addFavorite);

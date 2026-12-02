@@ -64,3 +64,11 @@ export function stockForAvailability(key, current) {
   if (key === "low") return stock >= 1 && stock <= LOW_STOCK_AT ? stock : LOW_STOCK_AT;
   return stock > LOW_STOCK_AT ? stock : RESTOCK_TO;
 }
+
+// ---- Customer Help inbox ----
+export const HELP_FILTERS = [
+  { key: "open", label: "Open", params: { status: "open" } },
+  { key: "closed", label: "Resolved", params: { status: "closed" } },
+  { key: "all", label: "All", params: { status: "all" } },
+];
+export const HELP_CHANNEL_LABELS = { email: "Email", chat: "Chat", call: "Call" };

@@ -81,6 +81,8 @@ export const staffApi = {
   order: (id, signal) => request(`/orders/${id}`, { signal }),
   setStatus: (id, status) => request(`/orders/${id}/status`, { method: "PATCH", body: { status } }),
   dashboard: (signal) => request("/admin/dashboard", { signal }),
+  helpRequests: (params, signal) => request(`/staff/help${qs(params)}`, { signal }), // what customers sent from the Contact page
+  setHelpStatus: (id, status) => request(`/staff/help/${id}`, { method: "PATCH", body: { status } }),
   products: (params, signal) => request(`/products${qs(params)}`, { signal }), // with a staff token the list also shows stock and hidden items
   patchProduct: (id, body) => request(`/products/${id}`, { method: "PATCH", body }),
 };
