@@ -562,8 +562,8 @@ button {
   color: var(--brown);
 }
 .badge--light {
-  background: #ffffff2e;
-  color: #fff;
+  background: #ece7df;
+  color: #5a4a3a;
 }
 .alert {
   display: flex;
