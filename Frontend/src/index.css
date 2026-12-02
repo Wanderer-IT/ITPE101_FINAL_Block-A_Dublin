@@ -3528,6 +3528,8 @@ legend.co-card__head + * {
   overflow-wrap: anywhere;
 }
 
+/* Contact page rows using the original markup (.menu-list--static): icon left, text right next to it.
+   Extra specificity so nothing else in this file can stretch the icon or push the text to the middle. */
 .menu-list.menu-list--static > li {
   display: flex;
   flex-direction: row;
