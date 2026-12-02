@@ -11,6 +11,7 @@ export default function StaffNav() {
   const items = [
     ...(isAdmin ? [{ to: "/staff/dashboard", label: "Dashboard", icon: "receipt" }] : []),
     { to: "/staff/orders", label: "Orders", icon: "bag" },
+    ...(isAdmin ? [] : [{ to: "/staff/menu", label: "Menu", icon: "cup" }]),
     ...(isAdmin ? [{ to: "/staff/products", label: "Products", icon: "cup" }] : []),
   ];
   return (

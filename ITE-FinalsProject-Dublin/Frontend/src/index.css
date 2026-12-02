@@ -3478,3 +3478,8 @@ legend.co-card__head + * {
 @media (min-width: 1024px) {
   .stat-grid { grid-template-columns: repeat(4, 1fr); }
 }
+
+/* Barista Menu: each product card stacks the name/status row above the three availability buttons */
+.barista-item { display: grid; gap: 12px; }
+.barista-item__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.barista-item__top p { margin: 2px 0; }
