@@ -38,7 +38,7 @@ export default function AdminDashboard() {
           </section>
           <p className="muted center">Updated {formatDateTime(data.generatedAt)}</p>
 
-          <section className="card" aria-labelledby="by-status">
+          <section className="card section" aria-labelledby="by-status">
             <h2 id="by-status" className="section__title">Orders by status</h2>
             <ul className="plain-list">
               {ORDER_STATES.filter((s) => data.ordersByStatus[s]).map((s) => (
@@ -49,7 +49,7 @@ export default function AdminDashboard() {
             <Link to="/staff/orders" className="btn btn--ghost btn--block">Open customer orders</Link>
           </section>
 
-          <section className="card" aria-labelledby="low-stock">
+          <section className="card section" aria-labelledby="low-stock">
             <h2 id="low-stock" className="section__title">Low stock (at or below {data.lowStockThreshold})</h2>
             {data.lowStock.length === 0 ? <p className="muted">Everything is well stocked.</p> : (
               <ul className="plain-list">
@@ -62,7 +62,7 @@ export default function AdminDashboard() {
           </section>
 
           {data.flaggedPayments.length > 0 && (
-            <section className="card" aria-labelledby="flagged">
+            <section className="card section" aria-labelledby="flagged">
               <h2 id="flagged" className="section__title">Payments to check</h2>
               <p className="muted">The amount the provider reported did not match the order.</p>
               <ul className="plain-list">
