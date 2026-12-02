@@ -1120,6 +1120,14 @@ button {
 .list-row:last-child {
   padding-bottom: 0;
 }
+/* Lists inside cards (dashboard "Orders by status", "Low stock"): keep a little room above the first row and below the last one,
+   so they don't touch the card title or the button underneath. */
+.card .plain-list > .list-row:first-child {
+  padding-top: 8px;
+}
+.card .plain-list > .list-row:last-child {
+  padding-bottom: 8px;
+}
 .facts {
   display: flex;
   flex-direction: column;
@@ -3527,9 +3535,6 @@ legend.co-card__head + * {
   font-size: 12px;
   overflow-wrap: anywhere;
 }
-
-/* Contact page rows using the original markup (.menu-list--static): icon left, text right next to it.
-   Extra specificity so nothing else in this file can stretch the icon or push the text to the middle. */
 .menu-list.menu-list--static > li {
   display: flex;
   flex-direction: row;
