@@ -1,10 +1,10 @@
 // Words and rules for the staff screens. The API enforces the same rules; this only keeps the buttons honest.
 export const STAFF_STATUS_LABELS = {
   pending_payment: "Awaiting payment",
-  paid: "New order",
+  paid: "Preparing",
   preparing: "Preparing",
   ready: "Ready",
-  completed: "Completed",
+  completed: "Done",
   cancelled: "Cancelled",
   expired: "Expired",
 };
@@ -13,18 +13,18 @@ export const staffStatusTone = (status) => ({ completed: "ok", ready: "ok", paid
 
 // The one move that comes next for an order. Orders are never marked "paid" by hand: the payment provider does that.
 export const NEXT_STEP = {
-  paid: { to: "preparing", label: "Start preparing" },
+  paid: { to: "preparing", label: "Start preparing" }, // only old orders paid before payments started going straight to "preparing"
   preparing: { to: "ready", label: "Mark ready" },
-  ready: { to: "completed", label: "Complete order" },
+  ready: { to: "completed", label: "Mark as done" },
 };
 
+// The four tabs on the staff Orders page. "Preparing" = paid orders being made (including ready for pickup);
+// "Cancelled" = cancelled by the customer plus unpaid orders that timed out.
 export const ORDER_FILTERS = [
-  { key: "active", label: "Active", params: { status: "active" } },
-  { key: "paid", label: "New", params: { status: "paid" } },
-  { key: "preparing", label: "Preparing", params: { status: "preparing" } },
-  { key: "ready", label: "Ready", params: { status: "ready" } },
-  { key: "past", label: "Past", params: { status: "past" } },
   { key: "all", label: "All", params: {} },
+  { key: "preparing", label: "Preparing", params: { status: "in_progress" } },
+  { key: "done", label: "Done", params: { status: "completed" } },
+  { key: "cancelled", label: "Cancelled", params: { status: "called_off" } },
 ];
 
 export const PAYMENT_METHOD_LABELS = { cash: "Pay at counter", card: "Card", ewallet: "E-wallet", maya: "Maya", gcash: "GCash" };

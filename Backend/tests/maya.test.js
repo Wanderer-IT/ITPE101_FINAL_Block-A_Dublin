@@ -109,7 +109,7 @@ async function main() {
   check("amount mismatch is NOT accepted as paid", r.json.data.status === "pending_payment");
   fake.payments.set(chk1, mayaPayment(chk1, order1, "PAYMENT_SUCCESS"));
   r = await call("POST", `/orders/${order1.id}/reconcile`, { token });
-  check("PAYMENT_SUCCESS -> order paid", r.json.data.status === "paid" && r.json.data.payment.status === "paid");
+  check("PAYMENT_SUCCESS -> order paid", r.json.data.status === "preparing" && r.json.data.payment.status === "paid");
   await call("POST", `/orders/${order1.id}/reconcile`, { token });
   const pts = (await call("GET", "/users/me", { token })).json.data.perks.pointsBalance;
   check("points awarded exactly once (floor(270/10)=27)", pts === startPoints + 27, `got ${pts - startPoints}`);
@@ -126,7 +126,7 @@ async function main() {
   check("forged success webhook (Maya says unpaid) -> 200 but order NOT paid", r.status === 200 && (await call("GET", `/orders/${order2.id}`, { token })).json.data.status === "pending_payment");
   fake.payments.set(chk2, mayaPayment(chk2, order2, "PAYMENT_SUCCESS"));
   r = await call("POST", "/webhooks/maya?token=test-webhook-secret", { body: { id: chk2, paymentStatus: "PAYMENT_SUCCESS" } });
-  check("real success webhook -> order paid", r.status === 200 && (await call("GET", `/orders/${order2.id}`, { token })).json.data.status === "paid");
+  check("real success webhook -> order paid", r.status === 200 && (await call("GET", `/orders/${order2.id}`, { token })).json.data.status === "preparing");
   r = await call("POST", "/webhooks/maya?token=test-webhook-secret", { body: { id: chk2, paymentStatus: "PAYMENT_SUCCESS" } });
   check("duplicate webhook is harmless (200)", r.status === 200);
   r = await call("POST", "/webhooks/maya?token=test-webhook-secret", { body: { id: "unknown-id", requestReferenceNumber: `${order2.orderNumber}-abc123` } });
@@ -164,7 +164,7 @@ async function main() {
   await orders.update(order6.id, { createdAt: new Date(Date.now() - 2 * 3600 * 1000).toISOString() });
   for (const rsv of await require("../repositories").stockReservations.findByOrder(order6.id)) await require("../repositories").stockReservations.update(rsv.id, { expiresAt: new Date(Date.now() - 60000).toISOString() });
   await paymentService.sweepStale();
-  check("sweeper does NOT cancel an order Maya says was paid (missed webhook)", (await orders.findById(order6.id)).status === "paid");
+  check("sweeper does NOT cancel an order Maya says was paid (missed webhook)", (await orders.findById(order6.id)).status === "preparing");
 
   console.log("\n== Maya is down ==");
   await call("DELETE", "/cart", { token });

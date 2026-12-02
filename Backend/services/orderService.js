@@ -28,6 +28,8 @@ const STATES = Object.fromEntries(
 );
 const ACTIVE = ["pending_payment", "paid", "preparing", "ready"];
 const PAST = ["completed", "cancelled", "expired"];
+const IN_PROGRESS = ["paid", "preparing", "ready"]; // staff "Preparing" tab
+const CALLED_OFF = ["cancelled", "expired"]; // staff "Cancelled" tab
 
 const SYSTEM = { type: "system", id: null };
 const actorOf = (user) => (user ? { type: user.role === "admin" || user.role === "barista" ? user.role : "customer", id: user.id } : SYSTEM);
@@ -101,6 +103,8 @@ async function move(order, target, actor = SYSTEM) {
   const pointsEarned = await runSideEffects({ ...order, ...changes }, target);
   if (pointsEarned !== undefined) saved = await orders.update(order.id, { pointsEarned });
   await events.publish("order.status_changed", { order: saved || { ...order, ...changes }, from: previous, to: target, actor });
+  // Once the payment is confirmed the order goes straight to the baristas: "paid" is only a moment, the order is then "preparing".
+  if (target === "paid") return move(saved || { ...order, ...changes }, "preparing", actor);
   return saved;
 }
 
@@ -165,7 +169,7 @@ const isStaff = (user) => user.role === "admin" || user.role === "barista";
 
 exports.list = async (user, { status, from, to, flagged, search }, paging) => {
   const mine = isStaff(user) ? await orders.findAll() : await orders.findByUser(user.id);
-  const wanted = status === "active" ? ACTIVE : status === "past" ? PAST : ORDER_STATUS_LIST.includes(status) ? [status] : null;
+  const wanted = status === "active" ? ACTIVE : status === "past" ? PAST : status === "in_progress" ? IN_PROGRESS : status === "called_off" ? CALLED_OFF : ORDER_STATUS_LIST.includes(status) ? [status] : null;
   const term = search ? String(search).trim().toUpperCase() : "";
   const filtered = mine
     .filter((o) => !wanted || wanted.includes(o.status))

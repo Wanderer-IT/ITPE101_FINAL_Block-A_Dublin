@@ -155,7 +155,7 @@ async function main(fake) {
   let result = await webhookService.receive({ provider: "gateway", eventId: "evt_1001", type: "checkout_session.payment.paid", sessionId });
   check("signed 'paid' event for an UNPAID session changes nothing (gateway is asked)", result.applied === false && (await repos.orders.findById(orderId)).status === "pending_payment");
   await paymentService.simulateCustomerAction(sessionId, "pay");
-  check("customer pays on the hosted page -> order paid, reservation committed", (await repos.orders.findById(orderId)).status === "paid" && (await repos.stockReservations.findByOrder(orderId))[0].status === "committed");
+  check("customer pays on the hosted page -> order paid, reservation committed", (await repos.orders.findById(orderId)).status === "preparing" && (await repos.stockReservations.findByOrder(orderId))[0].status === "committed");
   result = await webhookService.receive({ provider: "gateway", eventId: "evt_1001", type: "checkout_session.payment.paid", sessionId });
   check("replaying the processed event is a duplicate and changes nothing", result.duplicate === true || result.applied === false);
   const pointsBefore = (await repos.users.findById(maya.id)).pointsBalance;
@@ -224,7 +224,7 @@ async function main(fake) {
   const reuse = await paymentService.retry(maya, o2.id);
   check("retrying while a session is still open reuses it (no duplicate sessions)", reuse.payment.reused === true && reuse.order.payment.sessionId === retry.order.payment.sessionId);
   await paymentService.simulateCustomerAction(retry.order.payment.sessionId, "pay");
-  check("paying the new session marks the order paid", (await repos.orders.findById(o2.id)).status === "paid");
+  check("paying the new session marks the order paid", (await repos.orders.findById(o2.id)).status === "preparing");
   e = await rejects(paymentService.retry(maya, o2.id));
   check("a paid order cannot be paid again -> 409", e && e.status === 409);
 
@@ -233,7 +233,7 @@ async function main(fake) {
   await (require("../services/payments/PaymentProviderFactory").create("mock")).simulate(o3.payment.sessionId, "pay");
   check("webhook missed: order still pending locally", (await repos.orders.findById(o3.id)).status === "pending_payment");
   await paymentService.reconcile(await repos.orders.findById(o3.id));
-  check("reconciliation recovers the order from the gateway", (await repos.orders.findById(o3.id)).status === "paid");
+  check("reconciliation recovers the order from the gateway", (await repos.orders.findById(o3.id)).status === "preparing");
 
   await cartService.addItem(maya, { productId: tote.id, quantity: 1 });
   const o4 = (await checkout.checkout(maya, { fulfillment: "pickup", paymentMethod: "card" }, "key-expire-001")).data.order;

@@ -7,7 +7,6 @@ import Icon from "../../components/Icon";
 import SkeletonLoader from "../../components/SkeletonLoader";
 import StaffHeader from "../../components/StaffHeader";
 import StaffStatus from "../../components/StaffStatus";
-import { useAuth } from "../../context/AuthContext";
 import { useNetwork } from "../../context/NetworkStatusContext";
 import { useToast } from "../../context/ToastContext";
 import { useDebounce } from "../../hooks/useDebounce";
@@ -21,9 +20,8 @@ const timeOf = (iso) => new Date(iso).toLocaleTimeString("en-PH", { hour: "numer
 // The Orders page for staff: every CUSTOMER's order, newest first (this replaces the customer's "Order History").
 export default function StaffOrders() {
   const { online } = useNetwork();
-  const { isAdmin } = useAuth();
   const { toast } = useToast();
-  const [filter, setFilter] = useState("active");
+  const [filter, setFilter] = useState("preparing");
   const [term, setTerm] = useState("");
   const search = useDebounce(term.trim(), 350);
   const [busyId, setBusyId] = useState(null);
@@ -83,7 +81,6 @@ export default function StaffOrders() {
       <ul className="order-list">
         {list.items.map((o) => {
           const next = NEXT_STEP[o.status];
-          const canCancel = isAdmin && o.status === "pending_payment";
           return (
             <li key={o.id} className={`order-tile${o.isActive ? " order-tile--live" : ""}`}>
               <Link to={`/staff/orders/${o.id}`} className="order-tile__link" aria-label={`Order ${o.orderNumber} for ${o.customer?.fullName || "a customer"}, ${formatPeso(o.pricing.total)}`}>
@@ -109,10 +106,9 @@ export default function StaffOrders() {
                   {o.payment?.flag && <p className="staff-flag"><Icon name="alert" size={16} /> Payment amount does not match. Check before serving.</p>}
                 </div>
               </Link>
-              {(next || canCancel) && (
+              {next && (
                 <div className="order-tile__actions">
-                  {canCancel && <button type="button" className="btn-pill btn-pill--soft" disabled={busyId === o.id || !online} onClick={() => move(o, "cancelled")}>Cancel</button>}
-                  {next && <button type="button" className="btn-pill btn-pill--dark" disabled={busyId === o.id || !online} onClick={() => move(o, next.to)}>{busyId === o.id ? "Saving..." : next.label}</button>}
+                  <button type="button" className="btn-pill btn-pill--dark" disabled={busyId === o.id || !online} onClick={() => move(o, next.to)}>{busyId === o.id ? "Saving..." : next.label}</button>
                 </div>
               )}
             </li>

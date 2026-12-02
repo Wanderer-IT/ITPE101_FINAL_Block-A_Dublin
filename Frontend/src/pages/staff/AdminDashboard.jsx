@@ -9,7 +9,7 @@ import { useNetwork } from "../../context/NetworkStatusContext";
 import { useFetch } from "../../hooks/useFetch";
 import { formatDateTime, formatPeso } from "../../utils/format";
 
-const ORDER_STATES = ["paid", "preparing", "ready", "completed", "pending_payment", "cancelled", "expired"];
+const ORDER_STATES = ["pending_payment", "preparing", "ready", "completed", "cancelled", "expired"];
 
 export default function AdminDashboard() {
   const { online } = useNetwork();
@@ -20,6 +20,10 @@ export default function AdminDashboard() {
     const timer = setInterval(reload, 30000);
     return () => clearInterval(timer);
   }, [online, reload]);
+
+  // Orders paid before payments went straight to "preparing" still say "paid": count them as Preparing.
+  const byStatus = { ...(data?.ordersByStatus || {}) };
+  if (byStatus.paid) { byStatus.preparing = (byStatus.preparing || 0) + byStatus.paid; delete byStatus.paid; }
 
   return (
     <main className="page page--screen">
@@ -41,10 +45,10 @@ export default function AdminDashboard() {
           <section className="card section" aria-labelledby="by-status">
             <h2 id="by-status" className="section__title">Orders by status</h2>
             <ul className="plain-list">
-              {ORDER_STATES.filter((s) => data.ordersByStatus[s]).map((s) => (
-                <li key={s} className="list-row"><StaffStatus status={s} /><strong>{data.ordersByStatus[s]}</strong></li>
+              {ORDER_STATES.filter((s) => byStatus[s]).map((s) => (
+                <li key={s} className="list-row"><StaffStatus status={s} /><strong>{byStatus[s]}</strong></li>
               ))}
-              {Object.keys(data.ordersByStatus).length === 0 && <li className="muted">No orders yet.</li>}
+              {Object.keys(byStatus).length === 0 && <li className="muted">No orders yet.</li>}
             </ul>
             <Link to="/staff/orders" className="btn btn--ghost btn--block">Open customer orders</Link>
           </section>

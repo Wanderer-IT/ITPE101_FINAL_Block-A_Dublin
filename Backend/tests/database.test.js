@@ -142,7 +142,7 @@ async function main(fake) {
   const racers = await Promise.all([1, 2, 3, 4].map(() => call("POST", `/orders/${order.id}/reconcile`, { token: maya })));
   const mayaRow = fake.row("users", mayaId);
   const earned = Math.floor(order.pricing.total / 10);
-  check("4 simultaneous payment confirmations -> order paid", racers.every((x) => x.status === 200 && x.json.data.status === "paid"));
+  check("4 simultaneous payment confirmations -> order paid", racers.every((x) => x.status === 200 && x.json.data.status === "preparing"));
   check("...points awarded ONCE (not 4 times)", mayaRow.points_balance - pointsBefore >= earned && fake.all("ledger").filter((l) => l.orderId === order.id && l.type === "ORDER_PAID").length === 1,
     `ledger rows: ${fake.all("ledger").filter((l) => l.orderId === order.id && l.type === "ORDER_PAID").length}`);
   fake.delayMs = 0;

@@ -199,7 +199,7 @@ async function main() {
   r = await call("POST", sessionPath + "/pay", { redirect: "manual" });
   check("sandbox Pay -> 303 redirect to /payment/success", r.status === 303 && r.headers.get("location") === `http://localhost:5173/payment/success?orderId=${orderId}`);
   r = await call("GET", `/orders/${orderId}`, { token: maya });
-  check("order is now paid", r.json.data.status === "paid" && r.json.data.payment.status === "paid");
+  check("order is now paid and goes straight to preparing", r.json.data.status === "preparing" && r.json.data.payment.status === "paid");
   {
     const raw = JSON.stringify({ id: "evt_ok_1", type: "checkout_session.payment.paid", data: { sessionId: sessionPath.split("/").pop() } });
     const signature = require("crypto").createHmac("sha256", "test-webhook-secret").update(raw).digest("hex");
@@ -224,10 +224,10 @@ async function main() {
   r = await call("PATCH", `/orders/${orderId}/status`, { token: maya, body: { status: "preparing" } });
   check("customer cannot change status -> 403", r.status === 403);
   r = await call("PATCH", `/orders/${orderId}/status`, { token: admin, body: { status: "completed" } });
-  check("paid -> completed is illegal -> 409 ILLEGAL_ORDER_STATE", r.status === 409 && r.json.error.code === "ILLEGAL_ORDER_STATE" && r.json.error.details.allowed.includes("preparing"));
+  check("preparing -> completed is illegal -> 409 ILLEGAL_ORDER_STATE", r.status === 409 && r.json.error.code === "ILLEGAL_ORDER_STATE" && r.json.error.details.allowed.includes("ready"));
   r = await call("PATCH", `/orders/${orderId}/status`, { token: admin, body: { status: "flying" } });
   check("unknown status -> 422", r.status === 422);
-  for (const next of ["preparing", "ready", "completed"]) {
+  for (const next of ["ready", "completed"]) {
     r = await call("PATCH", `/orders/${orderId}/status`, { token: admin, body: { status: next } });
     check(`staff moves order to ${next} -> 200`, r.status === 200 && r.json.data.status === next);
   }
@@ -348,8 +348,8 @@ async function main() {
   check("admin creates a coupon -> 201", r.status === 201 && r.json.data.code === "HTTP5");
   r = await call("POST", "/coupons", { token: adminTok, body: { code: "HTTP5", title: "Five off", type: "fixed", value: 5, expiresAt: "2030-01-01T00:00:00Z" } });
   check("duplicate coupon code -> 409", r.status === 409);
-  r = await call("GET", "/orders?status=paid&from=2020-01-01&to=2030-01-01", { token: adminTok });
-  check("admin order filter by status and date -> 200", r.status === 200 && r.json.data.every((o) => o.status === "paid"));
+  r = await call("GET", "/orders?status=preparing&from=2020-01-01&to=2030-01-01", { token: adminTok });
+  check("admin order filter by status and date -> 200", r.status === 200 && r.json.data.every((o) => o.status === "preparing"));
   r = await call("GET", "/orders?from=yesterday", { token: adminTok });
   check("bad date filter -> 422", r.status === 422);
   const someOrder = (await call("GET", "/orders", { token: adminTok })).json.data.find((o) => o.status === "pending_payment" || o.status === "preparing");
