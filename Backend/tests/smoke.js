@@ -223,8 +223,8 @@ async function main() {
   console.log("\n== Order lifecycle (State pattern) ==");
   r = await call("PATCH", `/orders/${orderId}/status`, { token: maya, body: { status: "preparing" } });
   check("customer cannot change status -> 403", r.status === 403);
-  r = await call("PATCH", `/orders/${orderId}/status`, { token: admin, body: { status: "completed" } });
-  check("preparing -> completed is illegal -> 409 ILLEGAL_ORDER_STATE", r.status === 409 && r.json.error.code === "ILLEGAL_ORDER_STATE" && r.json.error.details.allowed.includes("ready"));
+  r = await call("PATCH", `/orders/${orderId}/status`, { token: admin, body: { status: "cancelled" } });
+  check("preparing -> cancelled is illegal -> 409 ILLEGAL_ORDER_STATE", r.status === 409 && r.json.error.code === "ILLEGAL_ORDER_STATE" && r.json.error.details.allowed.includes("completed"));
   r = await call("PATCH", `/orders/${orderId}/status`, { token: admin, body: { status: "flying" } });
   check("unknown status -> 422", r.status === 422);
   for (const next of ["ready", "completed"]) {

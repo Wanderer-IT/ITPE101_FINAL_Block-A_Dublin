@@ -16,8 +16,8 @@ class OrderState {
   canMoveTo(target) { return this.next.includes(target); }
 }
 class PendingPaymentState extends OrderState { constructor() { super("pending_payment", ["paid", "cancelled", "expired"]); } }
-class PaidState extends OrderState { constructor() { super("paid", ["preparing"]); } }
-class PreparingState extends OrderState { constructor() { super("preparing", ["ready"]); } }
+class PaidState extends OrderState { constructor() { super("paid", ["preparing", "completed"]); } }
+class PreparingState extends OrderState { constructor() { super("preparing", ["ready", "completed"]); } }
 class ReadyState extends OrderState { constructor() { super("ready", ["completed"]); } }
 class CompletedState extends OrderState { constructor() { super("completed", []); } }
 class CancelledState extends OrderState { constructor() { super("cancelled", []); } }

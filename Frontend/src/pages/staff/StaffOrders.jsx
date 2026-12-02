@@ -95,7 +95,7 @@ export default function StaffOrders() {
                 <div className="order-tile__info">
                   <p className="order-tile__items">{summarizeItems(o.items)}</p>
                   <p className="order-tile__sub">
-                    {o.fulfillment === "pickup" ? `Pickup ${o.pickupTime === "ASAP" ? "ASAP" : o.pickupTime}` : "Delivery"} • {o.branchName} • {o.itemCount} {o.itemCount === 1 ? "item" : "items"}
+                    {o.fulfillment !== "pickup" ? "Delivery • " : o.pickupTime && o.pickupTime !== "ASAP" ? `Pickup ${o.pickupTime} • ` : ""}{o.branchName} • {o.itemCount} {o.itemCount === 1 ? "item" : "items"}
                   </p>
                   <p className="order-tile__meta">
                     <strong>{formatPeso(o.pricing.total)}</strong>

@@ -13,8 +13,8 @@ export const staffStatusTone = (status) => ({ completed: "ok", ready: "ok", paid
 
 // The one move that comes next for an order. Orders are never marked "paid" by hand: the payment provider does that.
 export const NEXT_STEP = {
-  paid: { to: "preparing", label: "Start preparing" }, // only old orders paid before payments started going straight to "preparing"
-  preparing: { to: "ready", label: "Mark ready" },
+  paid: { to: "completed", label: "Mark as done" }, // old orders paid before payments went straight to "preparing"
+  preparing: { to: "completed", label: "Mark as done" },
   ready: { to: "completed", label: "Mark as done" },
 };
 
