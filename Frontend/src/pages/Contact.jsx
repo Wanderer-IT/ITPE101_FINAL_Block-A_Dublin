@@ -43,10 +43,19 @@ export default function Contact() {
     <main className="page">
       <PageHeader title="Contact us" subtitle="We're happy to help" back />
       {c && (
-        <ul className="card menu-list menu-list--static">
-          <li><span><Icon name="chat" /></span><span><strong>{c.chat.label}</strong><small>{c.chat.hours}</small></span></li>
-          <li><span><Icon name="phone" /></span><span><strong>{c.call.label}</strong><small><a href={`tel:${c.call.phone.replace(/\s/g, "")}`} className="link">{c.call.phone}</a> · {c.call.hours}</small></span></li>
-          <li><span><Icon name="mail" /></span><span><strong>{c.email.label}</strong><small>{c.email.address} · {c.email.responseTime}</small></span></li>
+        <ul className="card contact-list">
+          <li className="contact-row">
+            <span className="contact-row__icon"><Icon name="chat" /></span>
+            <div className="contact-row__text"><strong>{c.chat.label}</strong><small>{c.chat.hours}</small></div>
+          </li>
+          <li className="contact-row">
+            <span className="contact-row__icon"><Icon name="phone" /></span>
+            <div className="contact-row__text"><strong>{c.call.label}</strong><small><a href={`tel:${c.call.phone.replace(/\s/g, "")}`} className="link">{c.call.phone}</a> · {c.call.hours}</small></div>
+          </li>
+          <li className="contact-row">
+            <span className="contact-row__icon"><Icon name="mail" /></span>
+            <div className="contact-row__text"><strong>{c.email.label}</strong><small>{c.email.address} · {c.email.responseTime}</small></div>
+          </li>
         </ul>
       )}
       {ticket ? (

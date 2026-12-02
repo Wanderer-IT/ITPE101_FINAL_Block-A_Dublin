@@ -1418,8 +1418,9 @@ button {
 .menu-list li + li {
   border-top: 1px solid var(--line);
 }
-.menu-list a,
-.menu-list button,
+/* Only the row itself is the flex row. (A bare ".menu-list a" also matched the phone link inside a row and stretched it.) */
+.menu-list > li > a,
+.menu-list > li > button,
 .menu-list--static li {
   display: flex;
   align-items: center;
@@ -1431,11 +1432,15 @@ button {
   background: transparent;
   text-align: left;
 }
-.menu-list span {
+.menu-list li > span {
   flex: 1;
   display: flex;
   flex-direction: column;
   min-width: 0;
+}
+/* The icon keeps its own size; only the text column grows (before, both shared the row 50/50, which pushed the text to the middle). */
+.menu-list li > span:first-child:not(:only-child) {
+  flex: none;
 }
 .menu-list small {
   color: var(--muted);
@@ -3479,7 +3484,79 @@ legend.co-card__head + * {
   .stat-grid { grid-template-columns: repeat(4, 1fr); }
 }
 
-/* Barista Menu: each product card stacks the name/status row above the three availability buttons */
 .barista-item { display: grid; gap: 12px; }
 .barista-item__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .barista-item__top p { margin: 2px 0; }
+/* ---------- contact channels: icon on the left, text right next to it ---------- */
+.contact-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.contact-list .contact-row + .contact-row {
+  border-top: 1px solid var(--line);
+}
+.contact-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 14px;
+  padding: 12px 16px;
+  min-height: 64px;
+}
+.contact-row__icon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--brown);
+}
+.contact-row__text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+}
+.contact-row__text small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.menu-list.menu-list--static > li {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 14px;
+}
+.menu-list.menu-list--static > li > span:first-child {
+  flex: 0 0 auto;
+  width: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--brown);
+}
+.menu-list.menu-list--static > li > span:last-child {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+}
+.menu-list.menu-list--static small {
+  display: block;
+}
+.menu-list.menu-list--static small a {
+  display: inline;
+  width: auto;
+  min-height: 0;
+  padding: 0;
+}
